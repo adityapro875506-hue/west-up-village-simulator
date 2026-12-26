@@ -154,7 +154,7 @@ async function phone(browser) {
   });
   const pulled = await until(page, () => window.westUp.playerCamera.distance < 1.5);
   const lensZ = await page.evaluate(() => window.westUp.renderer.camera.position.z);
-  check('camera does not pass through walls', pulled && lensZ > -23.55, `camera z ${lensZ.toFixed(2)}`);
+  check('camera does not pass through walls', pulled && lensZ > -23.5, `camera z ${lensZ.toFixed(2)}`);
 
   const before = await page.evaluate(() => {
     const item = window.westUp.physics.loose[0];

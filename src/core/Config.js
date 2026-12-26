@@ -29,7 +29,7 @@ export const CAMERA = Object.freeze({
   distance: 4.8,
   minDistance: 2.2,
   maxDistance: 9,
-  closestAllowed: 0.5,
+  closestAllowed: 0.05, // only keeps lookAt valid; anything larger puts the lens in walls
   pivotHeight: 1.45,
   startPitch: 0.26,
   minPitch: -0.3,
