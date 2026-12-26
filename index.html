@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1d2418" />
+    <link rel="icon" href="data:," />
+    <title>West UP Village Simulator</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+    <div id="ui-root"></div>
+    <div id="loading" role="status">Building the village…</div>
+    <pre id="error-panel" hidden></pre>
+    <script>
+      // Phones have no developer console, so failures are shown on screen.
+      (function () {
+        function show(message) {
+          var panel = document.getElementById('error-panel');
+          panel.hidden = false;
+          panel.textContent += message + '\n';
+        }
+        window.addEventListener(
+          'error',
+          function (event) {
+            var target = event.target;
+            if (target && target !== window && (target.src || target.href)) {
+              show('Could not load: ' + (target.src || target.href));
+            } else {
+              var file = event.filename ? event.filename.split('/').pop() + ':' + event.lineno : '';
+              show('Error: ' + event.message + ' ' + file);
+            }
+          },
+          true,
+        );
+        window.addEventListener('unhandledrejection', function (event) {
+          show('Error: ' + ((event.reason && event.reason.message) || event.reason));
+        });
+      })();
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

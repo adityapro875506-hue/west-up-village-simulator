@@ -1,0 +1,239 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1d2418;
+  color: #fdf6e3;
+  font-family: system-ui, 'Noto Sans Devanagari', sans-serif;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  touch-action: none;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#loading,
+.card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 420px);
+  max-height: 94vh;
+  overflow: auto;
+  padding: 18px 22px;
+  border: 1px solid rgba(255, 221, 150, 0.35);
+  border-radius: 14px;
+  background: rgba(24, 30, 20, 0.92);
+  text-align: center;
+}
+
+.card {
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.card h1 {
+  font-size: 1.6rem;
+  color: #ffd86b;
+}
+
+.card-sub,
+.note {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.card ul {
+  margin: 12px 0;
+  list-style: none;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.card button,
+.card select {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 221, 150, 0.5);
+  border-radius: 10px;
+  background: #2f3a27;
+  color: inherit;
+  font: inherit;
+}
+
+.card button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.card button.primary {
+  background: #c9872a;
+  color: #1d1407;
+  font-weight: 700;
+}
+
+.card label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 0.92rem;
+}
+
+.card label.check {
+  justify-content: flex-start;
+}
+
+.card input[type='range'] {
+  flex: 1;
+  max-width: 220px;
+  touch-action: none;
+}
+
+.card input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+
+.touch-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.move-zone,
+.look-zone {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.move-zone {
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  height: 75%;
+}
+
+.look-zone {
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 100%;
+}
+
+.stick-base {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.stick-knob {
+  position: absolute;
+  top: 33px;
+  left: 33px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 240, 210, 0.78);
+}
+
+.touch-button,
+.hud-pause {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(20, 26, 16, 0.45);
+  color: #fff;
+  font: 600 0.9rem system-ui, sans-serif;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-button {
+  width: 72px;
+  height: 72px;
+}
+
+.touch-button.jump {
+  right: calc(22px + env(safe-area-inset-right));
+  bottom: calc(56px + env(safe-area-inset-bottom));
+}
+
+.touch-button.run {
+  right: calc(108px + env(safe-area-inset-right));
+  bottom: calc(22px + env(safe-area-inset-bottom));
+}
+
+.touch-button.run[aria-pressed='true'] {
+  background: rgba(201, 135, 42, 0.8);
+}
+
+.hud-pause {
+  z-index: 2;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  width: 46px;
+  height: 46px;
+}
+
+.hud-stats {
+  position: absolute;
+  z-index: 2;
+  top: calc(8px + env(safe-area-inset-top));
+  left: calc(8px + env(safe-area-inset-left));
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  font: 11px/1.45 ui-monospace, monospace;
+  white-space: pre;
+}
+
+#error-panel {
+  position: fixed;
+  z-index: 10;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  max-height: 40vh;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: #4a1212;
+  color: #ffdede;
+  font-size: 12px;
+  white-space: pre-wrap;
+  user-select: text;
+  touch-action: pan-y;
+}
