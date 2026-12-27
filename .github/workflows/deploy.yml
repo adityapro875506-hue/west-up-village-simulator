@@ -53,15 +53,13 @@ jobs:
         run: |
           (cd baseline && bash ../.github/scripts/report.sh baseline-build sh -c 'npm install && npm run build')
           (cd baseline && npx vite preview --host 127.0.0.1 --port 4174 --strictPort > ../baseline.log 2>&1 &)
-          npx vite preview --host 127.0.0.1 --port 4175 --strictPort > after.log 2>&1 &
-          for port in 4174 4175; do
-            for attempt in $(seq 1 30); do
-              curl -sf http://127.0.0.1:$port/ > /dev/null && break
-              sleep 1
-            done
+          # "after" is the build already served on port 4173 by the browser test.
+          for attempt in $(seq 1 60); do
+            curl -sf http://127.0.0.1:4174/ > /dev/null && break
+            sleep 1
           done
           bash .github/scripts/report.sh shots-before node tests/browser/shots.mjs http://127.0.0.1:4174/ before
-          bash .github/scripts/report.sh shots-after node tests/browser/shots.mjs http://127.0.0.1:4175/ after
+          bash .github/scripts/report.sh shots-after node tests/browser/shots.mjs http://127.0.0.1:4173/ after
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}

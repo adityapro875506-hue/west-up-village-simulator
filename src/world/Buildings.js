@@ -110,6 +110,48 @@ function upla(context, frame, x, z) {
   frame.solidCylinder(0.55, 0.8, [x, 0.4, z]);
 }
 
+function courtyard(context, frame, spec) {
+  const { brick, paving, metal, concrete } = context.materials;
+  const back = spec.depth / 2;
+  const front = back + COURTYARD_DEPTH;
+  const half = spec.width / 2;
+  const gate = 0.85;
+  const wallHeight = 1.4;
+
+  frame.box(paving, [spec.width, 0.04, COURTYARD_DEPTH], [0, 0.02, back + COURTYARD_DEPTH / 2], 0xffffff, {
+    castShadow: false,
+  });
+  for (const side of [-1, 1]) {
+    frame.box(
+      brick,
+      [0.2, wallHeight, COURTYARD_DEPTH],
+      [side * (half - 0.1), wallHeight / 2, back + COURTYARD_DEPTH / 2],
+      0xffffff,
+      { solid: true },
+    );
+    const run = half - gate;
+    frame.box(
+      brick,
+      [run, wallHeight, 0.2],
+      [side * (gate + run / 2), wallHeight / 2, front - 0.1],
+      0xffffff,
+      { solid: true },
+    );
+    frame.box(concrete, [0.32, 1.75, 0.32], [side * gate, 0.875, front - 0.1], 0xe8e4da, {
+      solid: true,
+    });
+    // Gate leaf standing open into the courtyard.
+    const color = GATES[Math.abs(Math.round(spec.x)) % GATES.length];
+    const x = side * (gate - 0.14);
+    for (const y of [0.25, 1.35]) {
+      frame.box(metal, [0.05, 0.07, 0.72], [x, y, front - 0.62], color);
+    }
+    for (let i = 0; i < 5; i += 1) {
+      frame.box(metal, [0.035, 1.2, 0.035], [x, 0.78, front - 0.28 - i * 0.17], color);
+    }
+  }
+}
+
 export function buildHouse(context, frame, spec) {
   const { materials } = context;
   const wall = materials[spec.finish];
