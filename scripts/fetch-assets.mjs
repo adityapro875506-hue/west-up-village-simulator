@@ -1,5 +1,5 @@
-// Downloads the CC0 textures and character listed in assets.json into public/media/
-// before a build. A failed download is not fatal: the game then uses its own drawn
+// Downloads the CC0 textures listed in assets.json into public/media/ before a build,
+// and copies the committed character model there. A failed download is not fatal: the game then uses its own drawn
 // textures and figure. Licences: ASSET_LICENSES.md.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -101,7 +101,9 @@ await Promise.all(
 );
 for (const [key, spec] of Object.entries(manifest.models)) {
   try {
-    const buffer = await download(spec.url);
+    const buffer = spec.file
+      ? readFileSync(new URL(`../${spec.file}`, import.meta.url))
+      : await download(spec.url);
     if (buffer.toString('ascii', 0, 4) !== 'glTF') throw new Error('not a GLB file');
     const digest = sha(buffer);
     if (spec.sha256 && spec.sha256 !== digest) throw new Error(`checksum ${digest} differs from the pinned one`);

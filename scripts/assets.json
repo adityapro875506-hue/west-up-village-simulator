@@ -14,8 +14,8 @@
   },
   "models": {
     "villager": {
-      "url": "https://static.poly.pizza/81f2f0cf-6f53-4b57-92ea-dba0928620f2.glb",
-      "sha256": null
+      "file": "assets/models/villager.glb",
+      "sha256": "89cc7622ec36370dd6eb1f9d5a6249268fe6a0252980bf25f5e55b53d7004313"
     }
   }
 }

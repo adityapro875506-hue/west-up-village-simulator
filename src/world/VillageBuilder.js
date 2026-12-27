@@ -32,8 +32,9 @@ function buildRoads(context) {
  * date; `environment` supplies the sky colours and tells the lamps when it is night.
  */
 export function buildVillage({ scene, physics, materials, preset, environment }) {
-  // Large cells: with this many materials, finer ones cost more draw calls than they save.
-  const context = { scene, physics, materials, batcher: new StaticBatcher(72) };
+  // One cell covers the whole village: with this many materials, finer cells cost more
+  // draw calls than the culling saves, and triangles are well inside the budget.
+  const context = { scene, physics, materials, batcher: new StaticBatcher(180) };
 
   buildTerrain(context);
   buildRoads(context);

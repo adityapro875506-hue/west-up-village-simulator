@@ -45,8 +45,8 @@ export class StaticBatcher {
     const key = [
       material.uuid,
       castShadow,
-      Math.floor(this.center.x / this.cellSize),
-      Math.floor(this.center.z / this.cellSize),
+      Math.round(this.center.x / this.cellSize),
+      Math.round(this.center.z / this.cellSize),
     ].join('|');
     if (!this.buckets.has(key)) this.buckets.set(key, { material, castShadow, parts: [] });
     this.buckets.get(key).parts.push(part);
