@@ -44,7 +44,7 @@ for (const view of VIEWS) {
   const { image, stats } = await page.evaluate(([, position, target, hour]) => {
     const game = window.westUp;
     const { renderer } = game;
-    const focus = { x: target[0], y: target[1], z: target[2] };
+    const focus = game.player.position.clone().set(...target); // a Vector3, as builds expect
     renderer.camera.position.set(...position);
     renderer.camera.lookAt(...target);
     renderer.camera.updateMatrixWorld();

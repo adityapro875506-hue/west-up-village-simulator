@@ -1,6 +1,8 @@
-// Surfaces drawn at runtime on small canvases: original to this project, no downloads.
+// Surface materials: photo-scanned CC0 texture sets when they were fetched, with
+// textures drawn at runtime as the fallback.
 import * as THREE from 'three';
 import { createRandom } from '../core/mathUtils.js';
+import { weather } from './surface.js';
 
 const SIZE = 256;
 
@@ -43,62 +45,96 @@ function brickwork(context, random, { rows, columns, mortar, hues }) {
   speckle(context, random, 900, ['rgba(0,0,0,0.18)', 'rgba(255,235,210,0.14)']);
 }
 
-export function createMaterials() {
-  const textures = {
-    brick: canvasTexture(11, (context, random) =>
-      brickwork(context, random, {
-        rows: 16,
-        columns: 7,
-        mortar: '#b9a893',
-        hues: { h: [9, 19], s: [42, 58], l: [34, 47] },
-      }),
+function grain(seed, base, shades, count = 4200) {
+  return canvasTexture(seed, (context, random) => {
+    context.fillStyle = base;
+    context.fillRect(0, 0, SIZE, SIZE);
+    speckle(context, random, count, shades, 4);
+  });
+}
+
+const DRAWN = {
+  brick: () =>
+    canvasTexture(11, (context, random) =>
+      brickwork(context, random, { rows: 16, columns: 7, mortar: '#b9a893', hues: { h: [9, 19], s: [42, 58], l: [34, 47] } }),
     ),
-    paving: canvasTexture(12, (context, random) =>
-      brickwork(context, random, {
-        rows: 14,
-        columns: 7,
-        mortar: '#8c765d',
-        hues: { h: [14, 26], s: [26, 40], l: [36, 48] },
-      }),
+  paving: () =>
+    canvasTexture(12, (context, random) =>
+      brickwork(context, random, { rows: 14, columns: 7, mortar: '#8c765d', hues: { h: [14, 26], s: [26, 40], l: [36, 48] } }),
     ),
-    plaster: canvasTexture(13, (context, random) => {
-      context.fillStyle = '#f2f0ea';
+  plaster: () => grain(13, '#f2f0ea', ['rgba(120,105,85,0.10)', 'rgba(255,255,255,0.35)'], 2600),
+  mud: () => grain(16, '#97734f', ['#7d5c3d', '#ab8a62', '#8a6a48']),
+  concrete: () => grain(14, '#aaa397', ['#938c81', '#bcb5a9', '#857d71']),
+  dirt: () => grain(15, '#ab8a63', ['#8f7050', '#c2a47c', '#7c6248', '#b8976d'], 5200),
+  soil: () => grain(17, '#6f5136', ['#573f2a', '#85654a', '#4a3524']),
+  grass: () => grain(18, '#6f7d3c', ['#566b2c', '#8a9650', '#9a8a55', '#4e5f28'], 5600),
+  wood: () =>
+    canvasTexture(19, (context, random) => {
+      context.fillStyle = '#c9b191';
       context.fillRect(0, 0, SIZE, SIZE);
-      speckle(context, random, 2600, ['rgba(120,105,85,0.10)', 'rgba(255,255,255,0.35)'], 3);
-      speckle(context, random, 18, ['rgba(110,90,60,0.05)'], 46);
+      for (let i = 0; i < 260; i += 1) {
+        context.fillStyle = random() < 0.5 ? 'rgba(90,60,35,0.25)' : 'rgba(255,240,215,0.2)';
+        context.fillRect(random(0, SIZE), random(0, SIZE), random(1, 3), random(20, 90));
+      }
     }),
-    concrete: canvasTexture(14, (context, random) => {
-      context.fillStyle = '#aaa397';
-      context.fillRect(0, 0, SIZE, SIZE);
-      speckle(context, random, 3600, ['#938c81', '#bcb5a9', '#857d71'], 3);
+  tin: () =>
+    canvasTexture(20, (context, random) => {
+      for (let x = 0; x < SIZE; x += 16) {
+        const gradient = context.createLinearGradient(x, 0, x + 16, 0);
+        gradient.addColorStop(0, '#70797c');
+        gradient.addColorStop(0.5, '#b9c0c1');
+        gradient.addColorStop(1, '#70797c');
+        context.fillStyle = gradient;
+        context.fillRect(x, 0, 16, SIZE);
+      }
+      speckle(context, random, 500, ['rgba(130,70,30,0.35)'], 5);
     }),
-    ground: canvasTexture(15, (context, random) => {
-      context.fillStyle = '#e4e0d8';
-      context.fillRect(0, 0, SIZE, SIZE);
-      speckle(context, random, 5200, ['#c4beb2', '#fbf8f0', '#b2ab9e', '#d5cfc2'], 4);
-    }),
+  bark: () => grain(21, '#6d5641', ['#4d3b2c', '#87705a', '#3f3025'], 3000),
+};
+
+export function createMaterials(assets) {
+  const cache = {};
+  /** The set for `key`: fetched maps, or a drawn colour texture. */
+  const maps = (key) => (cache[key] ??= assets?.textures[key] ?? { diff: DRAWN[key]() });
+
+  const surface = (name, { set, tileSize, roughness = 0.92, metalness = 0, grime, variation, normal = 1 }) => {
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness });
+    material.name = name;
+    if (set) {
+      const { diff, nor, arm } = maps(set);
+      material.map = diff;
+      if (nor) {
+        material.normalMap = nor;
+        material.normalScale.setScalar(normal);
+        material.aoMap = arm;
+        material.roughnessMap = arm;
+        material.roughness = 1;
+      }
+    }
+    if (tileSize) material.userData.tileSize = tileSize; // metres covered by one texture repeat
+    return weather(material, { grime, variation });
   };
 
-  const standard = (name, options, tileSize) => {
-    const material = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.92,
-      metalness: 0,
-      ...options,
-    });
-    material.name = name;
-    if (tileSize) material.userData.tileSize = tileSize; // metres covered by one texture repeat
-    return material;
-  };
+  const lamp = new THREE.MeshStandardMaterial({
+    color: 0x2a3033,
+    emissive: 0xffb45a,
+    emissiveIntensity: 0,
+    roughness: 0.3,
+  });
+  lamp.name = 'lamp';
 
   return {
-    brick: standard('brick', { map: textures.brick }, 1.6),
-    plaster: standard('plaster', { map: textures.plaster }, 2.5),
-    paving: standard('paving', { map: textures.paving }, 1.5),
-    concrete: standard('concrete', { map: textures.concrete }, 3),
-    ground: standard('ground', { map: textures.ground, roughness: 1 }),
-    paint: standard('paint', { roughness: 0.75 }),
-    metal: standard('metal', { roughness: 0.45, metalness: 0.55 }),
-    textures,
+    maps,
+    brick: surface('brick', { set: 'brick', tileSize: 1.7, grime: 0.45 }),
+    plaster: surface('plaster', { set: 'plaster', tileSize: 2.4, grime: 0.55, variation: 0.3 }),
+    mud: surface('mud', { set: 'mud', tileSize: 2, grime: 0.3, variation: 0.3 }),
+    concrete: surface('concrete', { set: 'concrete', tileSize: 3, grime: 0.2 }),
+    paving: surface('paving', { set: 'paving', tileSize: 2 }),
+    wood: surface('wood', { set: 'wood', tileSize: 1.4, grime: 0.25 }),
+    tin: surface('tin', { set: 'tin', tileSize: 1.8, roughness: 0.55, metalness: 0.45 }),
+    paint: surface('paint', { roughness: 0.7, grime: 0.3 }),
+    metal: surface('metal', { roughness: 0.42, metalness: 0.6, grime: 0.2 }),
+    glass: surface('glass', { roughness: 0.12, metalness: 0.7, variation: 0.05 }),
+    lamp, // lit windows and bulbs; Environment raises its glow at night
   };
 }

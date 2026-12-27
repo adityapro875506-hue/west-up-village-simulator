@@ -6,15 +6,17 @@ export const DEFAULT_SETTINGS = Object.freeze({
   quality: null, // null = detect from the device
   sensitivity: 1,
   showStats: false,
+  timeMode: 'cycle',
 });
 
 function sanitize(data) {
   const sensitivity = Number(data.sensitivity);
   return {
     version: VERSION,
-    quality: ['low', 'medium', 'high'].includes(data.quality) ? data.quality : null,
+    quality: ['low', 'medium', 'high', 'ultra'].includes(data.quality) ? data.quality : null,
     sensitivity: sensitivity >= 0.4 && sensitivity <= 2 ? sensitivity : 1,
     showStats: data.showStats === true,
+    timeMode: ['cycle', 'morning', 'noon', 'evening', 'night'].includes(data.timeMode) ? data.timeMode : 'cycle',
   };
 }
 

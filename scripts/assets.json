@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "brick": { "ids": ["brick_wall_003", "brick_wall_001", "mixed_brick_wall"] },
+    "plaster": { "ids": ["white_plaster_02", "beige_wall_001", "painted_plaster_wall", "damaged_plaster"], "neutral": true },
+    "mud": { "ids": ["brown_mud_dry", "brown_mud"] },
+    "concrete": { "ids": ["concrete_floor_worn_001", "concrete_floor_02", "concrete_floor_01", "floor_pavement"] },
+    "paving": { "ids": ["brick_pavement_03", "pavement_06", "pavement_03"] },
+    "dirt": { "ids": ["dry_mud_field_001", "dirt", "brown_mud_02"] },
+    "soil": { "ids": ["farm_soil", "brown_mud_03"] },
+    "grass": { "ids": ["leafy_grass", "aerial_grass_rock", "forrest_ground_01", "brown_mud_leaves_01"] },
+    "wood": { "ids": ["weathered_planks", "rough_pine_door", "wood_planks"] },
+    "tin": { "ids": ["corrugated_iron_02", "worn_corrugated_iron", "corrugated_iron_04"] },
+    "bark": { "ids": ["bark_brown_02", "bark_willow", "bark_brown_01", "tree_bark_03"] }
+  },
+  "models": {
+    "villager": {
+      "url": "https://mint.gg/examples/library-imports/low-poly-farmer-character.glb",
+      "sha256": null
+    }
+  }
+}

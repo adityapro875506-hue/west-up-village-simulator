@@ -1,9 +1,12 @@
+import * as THREE from 'three';
 import { buildBusStop, buildHouse, buildSchool, buildShop, buildTeaStall, buildTemple, charpai } from './Buildings.js';
 import { Frame } from './Frame.js';
+import { buildLamps } from './Lamps.js';
 import { buildChabutra, buildDrains, buildHandpump, buildLooseProps, buildPoles } from './Props.js';
 import { StaticBatcher } from './StaticBatcher.js';
 import { buildTerrain } from './Terrain.js';
 import { buildVegetation } from './Vegetation.js';
+import { createWater } from './Water.js';
 import { HOUSES, PLACES, ROADS } from './villageLayout.js';
 
 /** The lanes sit slightly lower than the main road so crossings do not flicker. */
@@ -24,8 +27,13 @@ function buildRoads(context) {
   }
 }
 
-export function buildVillage({ scene, physics, materials, preset }) {
-  const context = { scene, physics, materials, batcher: new StaticBatcher() };
+/**
+ * Builds the whole village. The returned object keeps the moving and culled parts up to
+ * date; `environment` supplies the sky colours and tells the lamps when it is night.
+ */
+export function buildVillage({ scene, physics, materials, preset, environment }) {
+  // Large cells: with this many materials, finer ones cost more draw calls than they save.
+  const context = { scene, physics, materials, batcher: new StaticBatcher(72) };
 
   buildTerrain(context);
   buildRoads(context);
@@ -50,8 +58,24 @@ export function buildVillage({ scene, physics, materials, preset }) {
   buildChabutra(context);
   const vegetation = buildVegetation(context);
   buildLooseProps(context);
+  const lamps = buildLamps(context);
+  const water = createWater(scene, environment.uniforms);
+  environment.onNight.push((night) => lamps.setNight(night));
 
   context.batcher.build(scene);
-  vegetation.setDensity(preset.vegetationDensity);
-  return vegetation;
+
+  let settings = preset;
+  const frustum = new THREE.Frustum();
+  const view = new THREE.Matrix4();
+  return {
+    setPreset(next) {
+      settings = next;
+    },
+    update(camera, focus) {
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      vegetation.update(frustum, camera.position, settings);
+      water.update(focus);
+    },
+  };
 }

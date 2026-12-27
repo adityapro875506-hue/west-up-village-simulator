@@ -93,6 +93,22 @@ async function phone(browser) {
   const spawn = await state(page);
   check('player stands on the ground', spawn.grounded && Math.abs(spawn.y) < 0.15, `feet y ${spawn.y.toFixed(3)}`);
 
+  const stack = await page.evaluate(() => {
+    const { renderer, physics, assets, player } = window.westUp;
+    const three = renderer.renderer;
+    return {
+      engine: three.domElement.dataset.engine ?? '',
+      objects: Boolean(three.isWebGLRenderer && renderer.scene.isScene && renderer.camera.isPerspectiveCamera),
+      physics: physics.stats(),
+      textures: Object.keys(assets.textures),
+      character: Boolean(player.animation.mixer),
+    };
+  });
+  check('Three.js renders the game', stack.objects && stack.engine.startsWith('three.js r'), stack.engine);
+  check('Rapier world has bodies and colliders', stack.physics.bodies > 0 && stack.physics.colliders > 100);
+  facts.push(`texture sets loaded: ${stack.textures.join(', ') || 'none'}`);
+  facts.push(`character: ${stack.character ? 'rigged GLB with clips' : 'built-in fallback figure'}`);
+
   const drawn = await page.evaluate(() => {
     const { renderer } = window.westUp;
     renderer.render();
@@ -188,19 +204,35 @@ async function phone(browser) {
   check('terrain collision follows the pond bed', waded && wet.y > -1.6, `feet y ${wet.y.toFixed(2)}`);
 
   await teleport(page, 0, 26);
-  for (const quality of ['low', 'medium', 'high']) {
-    await page.evaluate((q) => window.westUp.changeSettings({ quality: q }), quality);
-    await frames(page, 4);
-    const stats = await page.evaluate(() => {
-      window.westUp.renderer.render();
-      return window.westUp.renderer.stats();
-    });
+  const budgets = { low: [130, 220000], medium: [150, 300000] }; // draw calls, triangles
+  for (const quality of ['low', 'medium', 'high', 'ultra']) {
+    const stats = await page.evaluate((q) => {
+      const game = window.westUp;
+      game.changeSettings({ quality: q });
+      game.village.update(game.renderer.camera, game.player.position);
+      game.renderer.render();
+      return game.renderer.stats();
+    }, quality);
+    if (budgets[quality]) {
+      const [calls, triangles] = budgets[quality];
+      check(`${quality} preset is within budget`, stats.calls <= calls && stats.triangles <= triangles, `${stats.calls} calls, ${stats.triangles} triangles`);
+    }
     facts.push(
       `${quality} at spawn: ${stats.calls} draw calls, ${stats.triangles} triangles, ` +
         `${stats.geometries} geometries, ${stats.textures} textures`,
     );
     await page.screenshot({ path: `${SHOTS}/2-${quality}.png` });
   }
+  await page.evaluate(() => window.westUp.changeSettings({ quality: 'low' }));
+  const night = await page.evaluate(() => {
+    const game = window.westUp;
+    game.prepareView(game.player.position, 22);
+    game.renderer.render();
+    return { lamp: game.environment.day.night, sun: game.environment.sun.intensity };
+  });
+  check('night falls and lamps light', night.lamp === 1 && night.sun < 1);
+  await page.screenshot({ path: `${SHOTS}/2-night.png` });
+
   const physics = await page.evaluate(() => window.westUp.physics.stats());
   facts.push(`${physics.bodies} physics bodies, ${physics.colliders} colliders`);
 
@@ -211,11 +243,17 @@ async function phone(browser) {
 
 async function desktop(browser) {
   const { context, page } = await open(browser, { viewport: { width: 1280, height: 720 } });
+  await page.evaluate(() => window.westUp.changeSettings({ quality: 'low' })); // no GPU here
   await page.click('[data-action="start"]');
   await until(page, () => window.westUp.player.controller.grounded);
   const start = await state(page);
+  const hour = await page.evaluate(() => window.westUp.environment.hour);
   await page.keyboard.down('w');
   const moved = await until(page, (z) => window.westUp.player.controller.position.z < z - 1, start.z);
+  if (await page.evaluate(() => Boolean(window.westUp.player.animation.mixer))) {
+    check('walk animation blends in', await until(page, () => window.westUp.player.animation.weights.walk > 0.5));
+  }
+  check('time of day passes', (await page.evaluate(() => window.westUp.environment.hour)) > hour);
   await page.keyboard.up('w');
   check('desktop keyboard walks', moved);
   check('desktop shows no touch buttons', !(await page.isVisible('.touch-button.jump')));

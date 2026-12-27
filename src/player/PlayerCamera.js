@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { CAMERA } from '../core/Config.js';
+import { CAMERA, PLAYER } from '../core/Config.js';
 import { clamp, damp, wrapAngle } from '../core/mathUtils.js';
 
 /** Probe points (right, up) that approximate a sphere around the lens. */
@@ -22,6 +22,7 @@ export class PlayerCamera {
     this.right = new Vector3();
     this.up = new Vector3();
     this.targetDistance = CAMERA.distance;
+    this.widen = 0;
     this.reset();
   }
 
@@ -45,7 +46,16 @@ export class PlayerCamera {
     );
   }
 
-  update(dt, target) {
+  update(dt, target, speed = 0) {
+    // The view opens slightly while running.
+    const running = clamp((speed - PLAYER.walkSpeed) / (PLAYER.runSpeed - PLAYER.walkSpeed), 0, 1);
+    this.widen = damp(this.widen, running * 6, 4, dt);
+    const fov = (this.camera.aspect < 1 ? 74 : 60) + this.widen;
+    if (Math.abs(this.camera.fov - fov) > 0.05) {
+      this.camera.fov = fov;
+      this.camera.updateProjectionMatrix();
+    }
+
     const height = target.y + CAMERA.pivotHeight;
     if (this.snap) {
       this.pivot.set(target.x, height, target.z);
