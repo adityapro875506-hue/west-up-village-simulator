@@ -36,8 +36,38 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots
+          name: smoke-shots
           path: smoke-shots
+          if-no-files-found: ignore
+
+      - name: Check out the base branch for "before" screenshots
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+
+      - name: Before and after screenshots
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          (cd baseline && bash ../.github/scripts/report.sh baseline-build sh -c 'npm install && npm run build')
+          (cd baseline && npx vite preview --host 127.0.0.1 --port 4174 --strictPort > ../baseline.log 2>&1 &)
+          npx vite preview --host 127.0.0.1 --port 4175 --strictPort > after.log 2>&1 &
+          for port in 4174 4175; do
+            for attempt in $(seq 1 30); do
+              curl -sf http://127.0.0.1:$port/ > /dev/null && break
+              sleep 1
+            done
+          done
+          bash .github/scripts/report.sh shots-before node tests/browser/shots.mjs http://127.0.0.1:4174/ before
+          bash .github/scripts/report.sh shots-after node tests/browser/shots.mjs http://127.0.0.1:4175/ after
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: before-after
+          path: shots
           if-no-files-found: ignore
 
       - if: github.event_name != 'pull_request'
@@ -61,3 +91,34 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Copies the before/after images to the `screenshots` branch so they can be viewed directly.
+  # The only job with write access. It runs no project or dependency code and never pushes to main.
+  publish-screenshots:
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' && github.head_ref == 'phase-2-realism'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: screenshots
+      cancel-in-progress: true
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: before-after
+          path: shots
+      - name: Push to the screenshots branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cd shots
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- *.jpg
+          git commit -qm "Screenshots of $SOURCE_SHA"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots
