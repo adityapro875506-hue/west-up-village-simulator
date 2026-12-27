@@ -153,7 +153,9 @@ function ghat(context) {
   const frame = new Frame(context, 0, 0);
   [8.6, 7.7, 6.8, 5.9].forEach((reach) => {
     const x = POND.x - reach;
-    frame.box(concrete, [0.9, 0.24, 6], [x, terrainHeight(x, POND.z), POND.z], 0xd6cdbb, { castShadow: false });
+    const y = terrainHeight(x, POND.z) + 0.06;
+    frame.box(brick, [0.62, 0.3, 6], [x, y - 0.1, POND.z], 0xffffff, { castShadow: false });
+    frame.box(concrete, [0.68, 0.07, 6.1], [x, y + 0.08, POND.z], 0xf2e9d5, { castShadow: false });
   });
   const z = POND.z - POND.radius - 1;
   frame.box(brick, [18, 0.8, 0.3], [POND.x, 0.4, z], 0xffffff, { solid: true });

@@ -8,7 +8,8 @@ mkdirSync('shots', { recursive: true });
 
 // name, camera position, look-at, hour (ignored by builds without a clock)
 const VIEWS = [
-  ['hero', [-2.4, 3.6, 31], [4, 2, 4], 11],
+  ['hero', [-2.6, 3.8, 16], [5, 1.3, -3], 11],
+  ['square', [1.2, 2.2, 6.5], [7.6, 0.8, -1.5], 11],
   ['street', [0.6, 3.2, 33], [0, 1.2, 12], 10],
   ['village', [-34, 22, 42], [2, 0, -6], 10],
   ['lane', [-15, 2.4, -17], [4, 1.6, -21], 16.3],

@@ -115,7 +115,7 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           cd shots
-          for pair in "hero street" "village lane" "pond temple" "fields character" "golden-hour night"; do
+          for pair in "hero square" "village lane" "pond temple" "fields character" "golden-hour night"; do
             set -- $pair
             for quality in 60 50 40 30 22; do
               convert "after-$1.jpg" "after-$2.jpg" -resize 560x +append -strip -quality "$quality" sheet.jpg

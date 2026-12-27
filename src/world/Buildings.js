@@ -268,9 +268,9 @@ export function buildShop(context, frame, { width, depth }) {
     frame.box(paint, [stripe * 0.92, 0.16, 0.02], [x, 2.53, front + 1.19], color);
   }
   const sachets = [0xd23b2e, 0xf0b323, 0x2f9d4f, 0x2f63c8, 0xe0559a];
-  for (let strand = 0; strand < 14; strand += 1) {
-    const x = -width / 2 + 0.3 + strand * ((width - 0.6) / 13);
-    for (let i = 0; i < 4 - (strand % 3 === 0 ? 1 : 0); i += 1) {
+  for (let strand = 0; strand < 9; strand += 1) {
+    const x = -width / 2 + 0.3 + strand * ((width - 0.6) / 8);
+    for (let i = 0; i < 2 + (strand % 2); i += 1) {
       frame.box(paint, [0.13, 0.17, 0.02], [x, 2.36 - i * 0.19, front + 0.06], sachets[(strand + i * 2) % sachets.length]);
     }
   }
