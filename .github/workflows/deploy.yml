@@ -89,3 +89,38 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Small copies of the "after" screenshots, readable through the checks API by review
+  # tools that cannot download artifacts. It may create check runs and nothing else:
+  # no write access to the repository's contents, and no project code runs here.
+  preview:
+    if: >-
+      !cancelled() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: before-after
+          path: shots
+      - name: Attach previews to check runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cd shots
+          for pair in "hero street" "village lane" "pond temple" "fields character" "golden-hour night"; do
+            set -- $pair
+            for quality in 60 50 40 30 22; do
+              convert "after-$1.jpg" "after-$2.jpg" -resize 560x +append -strip -quality "$quality" sheet.jpg
+              base64 -w0 sheet.jpg > sheet.b64
+              [ "$(wc -c < sheet.b64)" -lt 65000 ] && break
+            done
+            jq -n --arg name "preview $1 $2" --arg sha "$SHA" --rawfile text sheet.b64 \
+              '{name: $name, head_sha: $sha, status: "completed", conclusion: "neutral",
+                output: {title: $name, summary: "Screenshot preview (base64 JPEG).", text: $text}}' |
+              gh api "repos/$GITHUB_REPOSITORY/check-runs" --input - --silent
+          done
