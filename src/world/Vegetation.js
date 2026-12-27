@@ -139,6 +139,17 @@ function buildGroundCover(scene, textures, leafMap) {
     }
   }
 
+  // Reeds in clumps round the pond's edge.
+  for (let clump = 0; clump < 34; clump += 1) {
+    const angle = random(0, Math.PI * 2);
+    const reach = POND.radius * random(0.9, 1.08);
+    for (let i = 0; i < 6; i += 1) {
+      const x = POND.x + Math.cos(angle) * reach + random(-0.5, 0.5);
+      const z = POND.z + Math.sin(angle) * reach + random(-0.5, 0.5);
+      grass.push(place(random, x, z, 1.3, 2.3));
+    }
+  }
+
   const bushes = [];
   const wide = blockedMap(1.1);
   for (let i = 0; i < 900 && bushes.length < 170; i += 1) {

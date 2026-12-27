@@ -85,7 +85,7 @@ export class Environment {
     this.sun.intensity = day.sunIntensity;
     this.hemisphere.color.setHex(day.zenith).lerp(new THREE.Color(day.horizon), 0.55);
     this.hemisphere.groundColor.setHex(day.ground);
-    this.hemisphere.intensity = day.fill * (reflections ? 0.65 : 1.25);
+    this.hemisphere.intensity = day.fill * (reflections ? 1.15 : 1.75);
 
     const { zenith, horizon, ground, sunColor, sunDirection, night } = this.uniforms;
     zenith.value.setHex(day.zenith);
@@ -122,7 +122,7 @@ export class Environment {
     this.reflection = this.pmrem.fromScene(this.skyScene, 0, 0.1, 10, { size });
     previous?.dispose();
     this.scene.environment = this.reflection.texture;
-    this.scene.environmentIntensity = 0.55 - night * 0.25;
+    this.scene.environmentIntensity = 0.85 - night * 0.3;
   }
 
   advance(dt) {

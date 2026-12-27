@@ -52,7 +52,7 @@ async function textureSet(key, { ids, neutral }) {
         if (neutral && map === 'diff') {
           // Greyscale with a light average, so vertex colours can paint the wall.
           const mean = Number(convert([source, '-colorspace', 'Gray', '-format', '%[fx:mean]', 'info:']));
-          if (mean > 0) grade = ['-colorspace', 'Gray', '-evaluate', 'multiply', String(0.84 / mean), '-colorspace', 'sRGB', '-type', 'TrueColor'];
+          if (mean > 0) grade = ['-colorspace', 'Gray', '-evaluate', 'multiply', String(0.93 / mean), '-colorspace', 'sRGB', '-type', 'TrueColor'];
         }
         for (const size of [1024, 512]) {
           const target = `${out}textures/${key}_${map}_${size}.jpg`;
