@@ -11,6 +11,8 @@ import { Renderer } from '../rendering/Renderer.js';
 import { getStorage, loadSettings, saveSettings } from '../save/SettingsStore.js';
 import { HUD } from '../ui/HUD.js';
 import { buildVillage } from '../world/VillageBuilder.js';
+import { bakeCharacter } from '../npc/bakeCharacter.js';
+import { Villagers } from '../npc/Villagers.js';
 import { SPAWN } from '../world/villageLayout.js';
 import { detectQuality, PHYSICS, QUALITY_PRESETS } from './Config.js';
 import { GameLoop } from './GameLoop.js';
@@ -48,10 +50,15 @@ export class Game {
     this.assets = await new AssetLibrary({ size: preset.textureSize, anisotropy: preset.anisotropy }).load();
     this.environment = new Environment(scene, preset, this.renderer.renderer);
     const materials = createMaterials(this.assets);
-    this.village = buildVillage({ scene, physics: this.physics, materials, preset, environment: this.environment });
+    this.village = buildVillage({ scene, physics: this.physics, materials, preset, environment: this.environment, assets: this.assets });
     this.environment.setMaterials(materials);
     this.environment.setTimeMode(this.settings.timeMode);
-    this.player = new Player({ scene, physics: this.physics, spawn: SPAWN, gltf: this.assets.models.villager });
+    const source = this.assets.models.villager;
+    const people = source ? bakeCharacter(source) : null;
+    const gltf = people ? { scene: people.spawn(), animations: people.animations } : source;
+    this.player = new Player({ scene, physics: this.physics, spawn: SPAWN, gltf });
+    this.villagers = new Villagers({ scene, physics: this.physics, people, driver: this.village.driver });
+    this.peopleRange = preset.treeDetailDistance * 1.5;
     this.playerCamera = new PlayerCamera(camera, this.physics);
     this.physics.step(); // makes the new colliders visible to queries
 
@@ -170,6 +177,7 @@ export class Game {
     this.player.setVisible(this.playerCamera.distance > 0.9);
     this.environment.advance(activeDelta);
     this.village.update(this.renderer.camera, this.player.position);
+    this.villagers.update(activeDelta, this.renderer.camera, this.player.position, this.peopleRange);
     this.environment.update(this.player.position, this.renderer.camera, activeDelta);
     this.renderer.render();
     this.updateStats(delta);

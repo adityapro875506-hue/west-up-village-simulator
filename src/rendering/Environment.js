@@ -96,9 +96,9 @@ export class Environment {
     night.value = day.night;
 
     this.scene.fog.color.setHex(day.horizon);
-    this.scene.fog.near = 28;
+    this.scene.fog.near = 70;
     this.scene.fog.far = this.preset.viewDistance;
-    this.renderer.toneMappingExposure = day.exposure;
+    this.renderer.toneMappingExposure = day.exposure * 1.2;
     this.dust.setLight(day);
     if (this.materials) this.materials.lamp.emissiveIntensity = day.night * 2.2;
     for (const listener of this.onNight) listener(day.night);

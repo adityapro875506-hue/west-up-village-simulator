@@ -16,8 +16,8 @@ export class HUD {
       <button type="button" class="hud-pause" aria-label="Pause" hidden>&#10074;&#10074;</button>
       <output class="hud-stats" hidden></output>
       <section class="card start-card">
-        <h1>West UP Village</h1>
-        <p class="card-sub">A western UP village · गाँव</p>
+        <h1 class="game-title">West UP<span>Village Simulator</span></h1>
+        <p class="card-sub">Live • Explore • Experience · गाँव</p>
         <ul>${touch ? TOUCH_HELP : DESKTOP_HELP}</ul>
         <button type="button" class="primary" data-action="start">Enter village</button>
       </section>

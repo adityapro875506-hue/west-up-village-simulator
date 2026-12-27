@@ -43,9 +43,12 @@ const FRAGMENT = `
     color += vec3(step(0.9974, hash21(cell))) * night * smoothstep(0.05, 0.3, d.y) * 0.8;
     #if CLOUD_OCTAVES > 0
       vec2 uv = d.xz / (up + 0.22) * 1.5 + uTime * vec2(0.006, 0.0025);
-      float cloud = smoothstep(0.52, 0.86, fbm(uv)) * smoothstep(0.015, 0.2, d.y);
+      float body = fbm(uv * 1.25);
+      float cloud = smoothstep(0.5, 0.68, body) * smoothstep(0.015, 0.16, d.y);
       vec3 lit = mix(horizon, sunColor, 0.45) * (1.05 - night * 0.8) + pow(facing, 8.0) * sunColor * 0.35 * day;
-      color = mix(color, lit, cloud * 0.82);
+      // Thick middles are brightest and thin edges take some sky colour, for puffy clouds.
+      lit = mix(lit * 0.86, lit * 1.22, smoothstep(0.55, 0.82, body));
+      color = mix(color, lit, cloud * 0.94);
     #endif
     color = mix(color, ground, smoothstep(0.0, -0.18, d.y));
     gl_FragColor = vec4(color, 1.0);

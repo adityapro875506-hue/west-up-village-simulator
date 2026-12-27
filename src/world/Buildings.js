@@ -10,7 +10,7 @@ const TRIM = [0xf3ead2, 0x2f6b73, 0x8a3b2b, 0x3f6f49];
 const GATES = [0x2d5f8a, 0x7a2e24, 0x2f6b4a];
 
 /** Painted board with Hindi lettering. Each sign is its own small texture. */
-function sign(context, frame, text, [width, height], position, background) {
+function sign(context, frame, text, [width, height], position, background, ink = '#fff6da') {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = Math.round((512 * height) / width);
@@ -20,7 +20,7 @@ function sign(context, frame, text, [width, height], position, background) {
   draw.strokeStyle = '#f6e7b4';
   draw.lineWidth = 8;
   draw.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-  draw.fillStyle = '#fff6da';
+  draw.fillStyle = ink;
   draw.textAlign = 'center';
   draw.textBaseline = 'middle';
   draw.font = `bold ${Math.round(canvas.height * 0.5)}px "Noto Sans Devanagari", sans-serif`;
@@ -259,8 +259,22 @@ export function buildShop(context, frame, { width, depth }) {
     const x = -width / 2 + 0.7 + i * 0.9;
     frame.cylinder(paint, [0.13, 0.13, 0.28, 10], [x, 1.29, front - 0.45], goods[i]);
   }
-  frame.box(context.materials.tin, [width + 0.4, 0.05, 1.3], [0, 2.82, front + 0.55], 0xc4ccd0, { rotation: [0.22, 0, 0] });
-  sign(context, frame, 'गुप्ता किराना स्टोर', [width - 0.3, 0.6], [0, 3.62, front + 0.17], '#8f2d1f');
+  // Striped cloth awning, hanging snack sachets and the painted board.
+  const stripe = (width + 0.5) / 12;
+  for (let i = 0; i < 12; i += 1) {
+    const x = -width / 2 - 0.25 + (i + 0.5) * stripe;
+    const color = i % 2 ? 0xf4f1e6 : 0x2766b0;
+    frame.box(paint, [stripe, 0.04, 1.35], [x, 2.82, front + 0.55], color, { rotation: [0.3, 0, 0] });
+    frame.box(paint, [stripe * 0.92, 0.16, 0.02], [x, 2.53, front + 1.19], color);
+  }
+  const sachets = [0xd23b2e, 0xf0b323, 0x2f9d4f, 0x2f63c8, 0xe0559a];
+  for (let strand = 0; strand < 14; strand += 1) {
+    const x = -width / 2 + 0.3 + strand * ((width - 0.6) / 13);
+    for (let i = 0; i < 4 - (strand % 3 === 0 ? 1 : 0); i += 1) {
+      frame.box(paint, [0.13, 0.17, 0.02], [x, 2.36 - i * 0.19, front + 0.06], sachets[(strand + i * 2) % sachets.length]);
+    }
+  }
+  sign(context, frame, 'गुप्ता किराना स्टोर', [width - 0.1, 0.85], [0, 3.75, front + 0.17], '#f2bc3a', '#6a1710');
 }
 
 export function buildTeaStall(context, frame, { width, depth }) {
@@ -298,6 +312,30 @@ export function buildTeaStall(context, frame, { width, depth }) {
   sign(context, frame, 'चाय की दुकान', [2.6, 0.5], [0, 2.95, front + 0.4], '#1f5c4a');
 }
 
+/** A curved, ribbed temple spire with its pot and saffron pennant. */
+function shikhara(context, frame, [x, y, z], radius, height) {
+  const { plaster, metal, paint } = context.materials;
+  const pink = 0xf09a78;
+  const curve = (t) => radius * (1 - 0.82 * t ** 1.7);
+  const profile = Array.from({ length: 11 }, (_, i) => new THREE.Vector2(curve(i / 10), (i / 10) * height));
+  frame.add(new THREE.LatheGeometry(profile, 16), plaster, [x, y, z], pink);
+  for (let i = 0; i < 8; i += 1) {
+    const t = i / 8;
+    frame.add(new THREE.TorusGeometry(curve(t), radius * 0.045, 5, 20), plaster, [x, y + t * height, z], 0xfbd9bd, {
+      rotation: [Math.PI / 2, 0, 0],
+    });
+  }
+  const top = y + height;
+  frame.cylinder(plaster, [radius * 0.32, radius * 0.32, radius * 0.18, 16], [x, top + radius * 0.06, z], 0xc9583c);
+  frame.sphere(metal, radius * 0.14, [x, top + radius * 0.28, z], 0xf0b830);
+  if (radius < 1) return;
+  frame.cylinder(metal, [0.025, 0.025, 1.4, 6], [x, top + 1, z], 0x8d8d8d);
+  const pennant = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.95, 0.22), new THREE.Vector2(0, 0.5)]);
+  for (const turn of [0, Math.PI]) {
+    frame.add(new THREE.ShapeGeometry(pennant), paint, [x, top + 1.18, z], 0xff7a1a, { rotation: [turn, 0, 0] });
+  }
+}
+
 export function buildTemple(context, frame, { width, depth }) {
   const { plaster, concrete, paint, metal } = context.materials;
   const cream = 0xf4ead4;
@@ -308,16 +346,9 @@ export function buildTemple(context, frame, { width, depth }) {
   frame.box(plaster, [3.4, 2.8, 3.4], [0, base + 1.4, -1.2], cream, { solid: true });
   frame.box(paint, [1.1, 2, 0.1], [0, base + 1, 0.53], 0x4a2413);
   frame.box(paint, [1.45, 0.2, 0.16], [0, base + 2.12, 0.53], saffron);
-  // Stepped spire with a gilt pot and a flag.
-  for (let i = 0; i < 6; i += 1) {
-    const size = 3.2 - i * 0.42;
-    const level = base + 3.03 + i * 0.46;
-    frame.box(plaster, [size, 0.38, size], [0, level - 0.04, -1.2], i % 2 ? 0xf0dfc0 : cream);
-    frame.box(plaster, [size + 0.16, 0.08, size + 0.16], [0, level + 0.19, -1.2], saffron);
-    for (const side of [-1, 1]) {
-      frame.box(plaster, [size * 0.3, 0.46, 0.12], [0, level, -1.2 + side * (size / 2 + 0.03)], cream);
-      frame.box(plaster, [0.12, 0.46, size * 0.3], [side * (size / 2 + 0.03), level, -1.2], cream);
-    }
+  shikhara(context, frame, [0, base + 2.8, -1.2], 1.75, 4.4);
+  for (const x of [-1.35, 1.35]) {
+    for (const z of [-2.55, 0.15]) shikhara(context, frame, [x, base + 2.8, z], 0.4, 1.1);
   }
   for (let i = 0; i < 2; i += 1) {
     frame.box(concrete, [2.6 - i * 0.3, 0.1, 0.3], [0, 0.05 + i * 0.1, depth / 2 + 0.55 - i * 0.28], 0xd8d2c4);
@@ -328,11 +359,6 @@ export function buildTemple(context, frame, { width, depth }) {
   for (let i = 0; i < 5; i += 1) {
     frame.sphere(paint, 0.13, [2.6 + Math.cos(i * 1.3) * 0.13, base + 0.92 + (i % 3) * 0.08, 2.6 + Math.sin(i * 1.3) * 0.13], 0x3f6b2c);
   }
-  const crown = base + 2.8 + 6 * 0.46;
-  frame.cylinder(plaster, [0.12, 0.55, 0.75, 8], [0, crown + 0.38, -1.2], saffron);
-  frame.sphere(metal, 0.2, [0, crown + 0.92, -1.2], 0xd9a832);
-  frame.cylinder(metal, [0.025, 0.025, 1.3, 6], [0, crown + 1.6, -1.2], 0x8d8d8d);
-  frame.box(paint, [0.75, 0.42, 0.02], [0.39, crown + 2.02, -1.2], 0xff7a1a);
   // Open mandap in front of the sanctum.
   for (const x of [-1.6, 1.6]) {
     for (const z of [1.1, 3.1]) {

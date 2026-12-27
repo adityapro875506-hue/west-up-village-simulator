@@ -69,10 +69,12 @@ export const PLACES = {
   school: { x: 23, z: 23, yaw: Math.PI, width: 14, depth: 6, front: 2 },
   busStop: { x: 5.2, z: 44, yaw: -Math.PI / 2, width: 4, depth: 1.8 },
   chabutra: { x: 7, z: -4, radius: 2 },
+  waterTower: { x: 22, z: -11 },
   handpump: { x: -4.8, z: -2 },
 };
 
 export const FIELDS = [
+  { id: 'mustard-road', crop: 'mustard', minX: -22, maxX: -9.5, minZ: 24.5, maxZ: 29.5 },
   { id: 'mustard-south', crop: 'mustard', minX: 10, maxX: 40, minZ: 31, maxZ: 52 },
   { id: 'wheat-south', crop: 'wheat', minX: -40, maxX: -8, minZ: 31, maxZ: 52 },
   { id: 'sugarcane-west', crop: 'sugarcane', minX: -56, maxX: -40, minZ: -12, maxZ: 22 },
@@ -123,7 +125,7 @@ export const rectsOverlap = (a, b, margin = 0) =>
   a.maxZ > b.minZ - margin;
 
 export function buildingFootprints() {
-  const { shop, teaStall, temple, school, busStop, chabutra, handpump } = PLACES;
+  const { shop, teaStall, temple, school, busStop, chabutra, handpump, waterTower } = PLACES;
   const around = (x, z, r) => ({ minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r });
   return [
     ...HOUSES.map((h) => ({ id: h.id, ...footprint(h) })),
@@ -134,6 +136,8 @@ export function buildingFootprints() {
     { id: 'bus-stop', ...footprint(busStop) },
     { id: 'chabutra', ...around(chabutra.x, chabutra.z, chabutra.radius) },
     { id: 'handpump', ...around(handpump.x, handpump.z, 1) },
+    { id: 'water-tower', ...around(waterTower.x, waterTower.z, 2.2) },
+    { id: 'cattle', minX: 5, maxX: 9, minZ: 2, maxZ: 8 },
   ];
 }
 

@@ -4,9 +4,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRandom } from '../../core/mathUtils.js';
 
 export const SPECIES = {
-  neem: { trunk: 0.22, fork: 2.3, crown: [2.5, 1.8, 2.5], crownY: 4.4, clusters: 44, card: 1.35, seed: 51 },
-  peepal: { trunk: 0.32, fork: 2.6, crown: [3.3, 2.3, 3.3], crownY: 5.2, clusters: 58, card: 1.55, seed: 52 },
-  babool: { trunk: 0.15, fork: 2.2, crown: [2.5, 0.85, 2.5], crownY: 4, clusters: 30, card: 1.25, seed: 53 },
+  neem: { trunk: 0.24, fork: 2.3, crown: [3, 2.2, 3], crownY: 4.7, clusters: 72, card: 1.45, seed: 51 },
+  peepal: { trunk: 0.38, fork: 2.6, crown: [4.1, 2.9, 4.1], crownY: 5.7, clusters: 104, card: 1.65, seed: 52 },
+  babool: { trunk: 0.16, fork: 2.2, crown: [2.8, 1, 2.8], crownY: 4.1, clusters: 40, card: 1.3, seed: 53 },
 };
 
 const UP = new THREE.Vector3(0, 1, 0);

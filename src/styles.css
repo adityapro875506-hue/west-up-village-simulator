@@ -237,3 +237,16 @@ body {
   user-select: text;
   touch-action: pan-y;
 }
+
+.card h1.game-title {
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.game-title span {
+  display: block;
+  color: #ffc928;
+  font-size: 0.82em;
+}

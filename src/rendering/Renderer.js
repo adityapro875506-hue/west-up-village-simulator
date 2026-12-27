@@ -7,7 +7,7 @@ export class Renderer {
       antialias: preset.antialias,
       powerPreference: 'high-performance',
     });
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.info.autoReset = false; // reset by hand so shadow draws are counted
