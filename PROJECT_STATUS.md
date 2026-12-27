@@ -10,10 +10,14 @@ Last updated: 2026-12-28. Phase 2 is in a pull request for review; it is **not**
 - Phase 1 play: walking (touch and keyboard), jumping, walls, camera collision, pond bed, pause
 - Poly Haven photo textures, rigged farmer with idle and walk blending, leafy trees and crops
 - Day and night with street lamps; Low and Medium stay inside the draw budgets
+- Toward the owner's target picture: villagers (walking, standing, sitting), tractor with
+  driver, motorcycle, car, buffalo and cow, kirana store front, flag, mustard fence, temple
+  spire, water tower, fuller trees, sunnier sky, new title card
 
 ## Implemented, checked only by screenshot
 
-Richer house, shop, temple and terrain detail, pond water, reeds, sky, clouds, golden hour.
+Villagers and their poses, vehicles, cattle, shop, temple, water tower, pond water and steps,
+terrain detail, sky, clouds, golden hour.
 
 ## Implemented, not tested
 
@@ -43,7 +47,8 @@ behaviour, not speed.
 ## Modified files (Phase 2)
 
 - New: `src/assets/`, `src/rendering/` (surface, materials, daylight, Sky, Dust), `src/world/`
-  (Water, Lamps, CulledInstances, vegetation/), `src/player/CharacterModel.js`,
+  (Water, Lamps, CulledInstances, StreetLife, vegetation/), `src/npc/`,
+  `src/player/CharacterModel.js`,
   `scripts/fetch-assets.mjs`, `scripts/assets.json`, `assets/models/villager.glb`,
   `tests/browser/shots.mjs`
 - Changed: `core/`, `player/`, `rendering/`, `world/`, `save/SettingsStore.js`, `ui/HUD.js`,
@@ -52,4 +57,5 @@ behaviour, not speed.
 
 ## Next task
 
-Phone test (checklist in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), then fix what it shows.
+Phone test (checklist in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), then fix what it shows. After
+that: more varied people (women, children), vehicles that can be driven, animals that move.

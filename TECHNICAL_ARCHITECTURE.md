@@ -9,6 +9,7 @@ JavaScript ES modules, Three.js 0.187.0 (WebGL2), `@dimforge/rapier3d-compat` 0.
 | `core/` | `Game` wires systems together, `GameLoop` runs the fixed step, `Config` holds tuning |
 | `assets/` | Loads textures and GLB files; anything missing falls back |
 | `rendering/` | Renderer, sky, day cycle, lights, fog, materials, dust |
+| `npc/` | Villagers: one-mesh recoloured characters, walking paths, sitting pose |
 | `physics/` | Rapier world: static colliders, loose bodies, ray queries |
 | `player/` | Capsule controller, motion rules, GLB or fallback figure, animation, orbit camera |
 | `input/` | One `InputManager`; touch and desktop controls feed it |
@@ -56,6 +57,8 @@ In place:
 - Resolution drops down to 64% when the frame rate is low.
 - Static geometry merged by material into one village-wide cell (culling finer cells cost more
   draw calls than it saved).
+- Each person is one skinned mesh (one draw call); animation stops beyond view range.
+- Props and cattle are baked into the static batch, adding no draw calls.
 - Instanced plants with per-cell frustum and distance culling; near and far versions of trees.
 - Capped fixed-step loop, and an on-screen counter in the pause menu.
 
@@ -63,10 +66,10 @@ Measured in CI at the start point, draw calls including the shadow pass:
 
 | Preset | Draw calls | Triangles |
 | --- | --- | --- |
-| Low | 57 | 82k |
-| Medium | 97 | 136k |
-| High | 97 | 147k |
-| Ultra | 97 | 160k |
+| Low | 55 | 137k |
+| Medium | 85 | 245k |
+| High | 89 | 257k |
+| Ultra | 89 | 274k |
 
 Budgets checked by the browser test: Low 130 calls and 220k triangles, Medium 150 and 300k.
 Frame rate on phones is **not yet measured**.
@@ -76,5 +79,7 @@ Planned: KTX2 textures, Meshopt-compressed models, distance-based AI, region str
 ## Delivery
 
 `.github/workflows/deploy.yml` tests and builds every pull request, and uploads browser-test and
-before/after screenshots as workflow artifacts. Its token is read-only except in the deploy job. Pushes to `main` also
+before/after screenshots as workflow artifacts. A separate `preview` job may create check runs
+(small screenshot copies for review tools); no job can write to the repository's contents.
+Tone mapping is Khronos Neutral, which keeps sunny colours better than ACES did. Pushes to `main` also
 publish `dist/` to GitHub Pages. Failures are copied into the check's annotations.

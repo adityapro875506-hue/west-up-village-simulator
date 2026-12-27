@@ -3,12 +3,17 @@
 ## Limitations
 
 - The farmer is stylised low-poly and has no jump clip (the walk or idle pose plays in the air).
-- Buildings are still box-based and exterior only; painted plaster looks muted in shade.
+- Buildings are still box-based and exterior only.
+- All people share one male model; there are no women or children, and no conversations.
+- Walking villagers follow fixed lines and can be walked through (they stop when you are near).
+- Tractor, motorcycle and car cannot be driven; the cattle do not move.
+- The buffalo is a dark copy of the cow model.
+- The pond steps read as flat slabs from above.
 - The pond has a plain circular edge, and reflects the sky only.
 - Backed against a wall, the camera moves very close and the character is hidden.
 - Antialiasing and texture size change only after reloading the page.
-- A failed texture download falls back to drawn textures at build time.
-- There is no sound, no NPCs, no animals and no vehicles yet.
+- A failed texture or cow download falls back at build time (drawn textures, no cattle).
+- There is no sound yet.
 - No `package-lock.json`, so indirect dependency versions can differ between builds.
 - Frame rate, heat, battery use and memory on Android are unmeasured.
 
