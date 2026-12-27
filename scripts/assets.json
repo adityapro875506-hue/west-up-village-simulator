@@ -13,7 +13,7 @@
     "bark": { "ids": ["bark_brown_02", "bark_willow", "bark_brown_01", "tree_bark_03"] }
   },
   "models": {
-    "cow": { "url": "https://mint.gg/examples/library-imports/low-poly-dairy-cow.glb", "sha256": null },
+    "cow": { "url": "https://mint.gg/examples/library-imports/low-poly-dairy-cow.glb", "sha256": "cafff3ba1af7dee7ce32ad6c494818585344181610d52da59addc07d2c238a86" },
     "villager": {
       "file": "assets/models/villager.glb",
       "sha256": "89cc7622ec36370dd6eb1f9d5a6249268fe6a0252980bf25f5e55b53d7004313"

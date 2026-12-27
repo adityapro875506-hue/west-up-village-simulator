@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: 22
 
+      # Resizes the textures and greys the plaster; newer runner images do not include it.
+      - run: command -v convert || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
       - run: bash .github/scripts/report.sh install npm install
       - run: bash .github/scripts/report.sh unit-tests npm test
       - run: bash .github/scripts/report.sh build npm run build
@@ -106,6 +108,7 @@ jobs:
         with:
           name: before-after
           path: shots
+      - run: command -v convert || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
       - name: Attach previews to check runs
         env:
           GH_TOKEN: ${{ github.token }}
