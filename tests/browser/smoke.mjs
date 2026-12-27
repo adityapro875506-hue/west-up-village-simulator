@@ -189,6 +189,12 @@ async function phone(browser) {
   );
   await page.keyboard.up('w');
   check('loose objects can be pushed', pushed);
+  const synced = await page.evaluate((start) => {
+    const { mesh, position } = window.westUp.physics.loose[0];
+    const moved = Math.hypot(mesh.position.x - start.x, mesh.position.z - start.z);
+    return mesh.isObject3D === true && moved > 0.15 && mesh.position.distanceTo(position) < 0.3;
+  }, before);
+  check('physics bodies move their Three.js meshes', synced);
 
   const lowest = await page.evaluate(() =>
     Math.min(...window.westUp.physics.loose.map((item) => item.position.y)),

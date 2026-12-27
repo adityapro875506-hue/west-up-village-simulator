@@ -84,7 +84,7 @@ export class Environment {
     this.sun.color.setHex(day.sunColor);
     this.sun.intensity = day.sunIntensity;
     this.hemisphere.color.setHex(day.zenith).lerp(new THREE.Color(day.horizon), 0.55);
-    this.hemisphere.groundColor.setHex(day.ground);
+    this.hemisphere.groundColor.setHex(day.ground).lerp(this.hemisphere.color, 0.35);
     this.hemisphere.intensity = day.fill * (reflections ? 1.15 : 1.75);
 
     const { zenith, horizon, ground, sunColor, sunDirection, night } = this.uniforms;
