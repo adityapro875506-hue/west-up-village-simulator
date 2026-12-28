@@ -1,5 +1,6 @@
 // Street lamps on the power poles: a bracket, a bulb and a pool of light at night.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Frame } from './Frame.js';
 import { POLES } from './villageLayout.js';
 
@@ -20,6 +21,7 @@ function glowTexture() {
 export function buildLamps(context) {
   const { metal, lamp } = context.materials;
   const circles = [];
+  const beams = [];
   for (const { x, z } of POLES) {
     const frame = new Frame(context, x, z);
     frame.box(metal, [1.1, 0.05, 0.05], [-0.55, 5.1, 0], 0x55595c);
@@ -29,6 +31,9 @@ export function buildLamps(context) {
     circle.rotateX(-Math.PI / 2);
     circle.translate(x - 1.3, 0.045, z);
     circles.push(circle);
+    const beam = new THREE.ConeGeometry(2.4, 4.9, 14, 1, true);
+    beam.translate(x - 1.2, 2.52, z);
+    beams.push(beam);
   }
   const material = new THREE.MeshBasicMaterial({
     map: glowTexture(),
@@ -54,10 +59,42 @@ export function buildLamps(context) {
   pools.visible = false;
   context.scene.add(pools);
 
+  // Faint shafts of light in the night haze, brightest under the bulb.
+  const shaftMaterial = new THREE.ShaderMaterial({
+    uniforms: { uStrength: { value: 0 } },
+    vertexShader: `
+      varying float vHeight;
+      varying float vFacing;
+      void main() {
+        vec4 viewed = modelViewMatrix * vec4(position, 1.0);
+        vHeight = position.y / 4.97;
+        vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-viewed.xyz)));
+        gl_Position = projectionMatrix * viewed;
+      }`,
+    fragmentShader: `
+      uniform float uStrength;
+      varying float vHeight;
+      varying float vFacing;
+      void main() {
+        float alpha = uStrength * vHeight * vHeight * vFacing * vFacing;
+        gl_FragColor = vec4(vec3(1.0, 0.68, 0.36) * alpha, 1.0);
+      }`,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const shafts = new THREE.Mesh(mergeGeometries(beams, false), shaftMaterial);
+  for (const beam of beams) beam.dispose();
+  shafts.visible = false;
+  context.scene.add(shafts);
+
   return {
     setNight(night) {
       material.opacity = night * 0.42;
       pools.visible = night > 0.02;
+      shaftMaterial.uniforms.uStrength.value = night * 0.3;
+      shafts.visible = pools.visible;
     },
   };
 }

@@ -53,7 +53,7 @@ export function addWorldPosition(shader) {
 }
 
 /** Breaks up texture repetition, adds splashed dirt at wall feet and drifting cloud shade. */
-export function weather(material, { grime = 0, variation = 0.22 } = {}) {
+export function weather(material, { grime = 0, variation = 0.22, streaks = 0 } = {}) {
   material.onBeforeCompile = (shader) => {
     addWorldPosition(shader);
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -66,11 +66,15 @@ export function weather(material, { grime = 0, variation = 0.22 } = {}) {
         diffuseColor.rgb *= 1.0 + (broad * 0.7 + fine * 0.3 - 0.5) * ${variation.toFixed(2)};
         float splash = (1.0 - smoothstep(0.02, 0.95, vWorldSurface.y + (fine - 0.5) * 0.55)) * ${grime.toFixed(2)};
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.1, 0.055), splash);
+        // Rain streaks and soot, on upright faces only.
+        vec3 flatNormal = normalize(cross(dFdx(vWorldSurface), dFdy(vWorldSurface)));
+        float run = valueNoise(vec2((vWorldSurface.x + vWorldSurface.z) * 5.5, vWorldSurface.y * 0.45));
+        diffuseColor.rgb *= 1.0 - smoothstep(0.52, 0.9, run) * broad * (1.0 - abs(flatNormal.y)) * ${streaks.toFixed(2)};
         ${CLOUD_GLSL}
       }`,
     );
   };
-  material.customProgramCacheKey = () => `weather-${grime}-${variation}`;
+  material.customProgramCacheKey = () => `weather-${grime}-${variation}-${streaks}`;
   return material;
 }
 

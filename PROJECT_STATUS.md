@@ -63,3 +63,9 @@ that: more varied people (women, children), vehicles that can be driven, animals
 ## 2026-12-28: new player character
 
 Implemented and CI-tested (PR #3): dhoti model with Mixamo idle, walk, run. 27/27 browser checks pass, including transitions on a phone-sized viewport. Medium 101 draw calls / 266k triangles; some High views reach 340k (over the 300k target). Not tested: physical phone. Next: owner phone test.
+
+## Houses and roads pass (2026-12-29, PR #4, not merged)
+
+- **Implemented and tested in CI:** rebuilt house facades (`src/world/House.js`), asphalt main road and brick lanes with wear and puddles (`src/rendering/road.js`), wall streaks, night haze, lamp shafts. 21 unit tests pass; Medium 111 draw calls / 289,470 triangles, Low 72 / 169,776.
+- **Partially implemented:** shop, tea stall, temple and school are unchanged. Medium has about 10,000 triangles of headroom left.
+- **Not tested:** physical Android phone (FPS, heat, memory).

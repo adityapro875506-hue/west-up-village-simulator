@@ -2,6 +2,7 @@
 // textures drawn at runtime as the fallback.
 import * as THREE from 'three';
 import { createRandom } from '../core/mathUtils.js';
+import { roadSurface } from './road.js';
 import { weather } from './surface.js';
 
 const SIZE = 256;
@@ -89,6 +90,7 @@ const DRAWN = {
       }
       speckle(context, random, 500, ['rgba(130,70,30,0.35)'], 5);
     }),
+  asphalt: () => grain(22, '#4b4a48', ['#35342f', '#66635d', '#56544f', '#2e2d2b'], 6500),
   bark: () => grain(21, '#6d5641', ['#4d3b2c', '#87705a', '#3f3025'], 3000),
 };
 
@@ -97,7 +99,7 @@ export function createMaterials(assets) {
   /** The set for `key`: fetched maps, or a drawn colour texture. */
   const maps = (key) => (cache[key] ??= assets?.textures[key] ?? { diff: DRAWN[key]() });
 
-  const surface = (name, { set, tileSize, roughness = 0.92, metalness = 0, grime, variation, normal = 1 }) => {
+  const surface = (name, { set, tileSize, roughness = 0.92, metalness = 0, grime, variation, streaks, normal = 1 }) => {
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness });
     material.name = name;
     if (set) {
@@ -112,7 +114,7 @@ export function createMaterials(assets) {
       }
     }
     if (tileSize) material.userData.tileSize = tileSize; // metres covered by one texture repeat
-    return weather(material, { grime, variation });
+    return weather(material, { grime, variation, streaks });
   };
 
   const lamp = new THREE.MeshStandardMaterial({
@@ -125,16 +127,29 @@ export function createMaterials(assets) {
 
   return {
     maps,
-    brick: surface('brick', { set: 'brick', tileSize: 1.7, grime: 0.45 }),
-    plaster: surface('plaster', { set: 'plaster', tileSize: 2.4, grime: 0.55, variation: 0.3 }),
-    mud: surface('mud', { set: 'mud', tileSize: 2, grime: 0.3, variation: 0.3 }),
-    concrete: surface('concrete', { set: 'concrete', tileSize: 3, grime: 0.2 }),
+    brick: surface('brick', { set: 'brick', tileSize: 1.7, grime: 0.45, streaks: 0.25, normal: 1.4 }),
+    plaster: surface('plaster', { set: 'plaster', tileSize: 2.4, grime: 0.55, variation: 0.3, streaks: 0.4, normal: 1.3 }),
+    mud: surface('mud', { set: 'mud', tileSize: 2, grime: 0.3, variation: 0.3, streaks: 0.3, normal: 1.3 }),
+    concrete: surface('concrete', { set: 'concrete', tileSize: 3, grime: 0.2, streaks: 0.3 }),
     paving: surface('paving', { set: 'paving', tileSize: 2 }),
     wood: surface('wood', { set: 'wood', tileSize: 1.4, grime: 0.25 }),
     tin: surface('tin', { set: 'tin', tileSize: 1.8, roughness: 0.55, metalness: 0.45 }),
     paint: surface('paint', { roughness: 0.7, grime: 0.3 }),
     metal: surface('metal', { roughness: 0.42, metalness: 0.6, grime: 0.2 }),
     glass: surface('glass', { roughness: 0.12, metalness: 0.7, variation: 0.05 }),
+    road: roadSurface(surface('road', { set: 'asphalt', tileSize: 3.2, roughness: 0.85 }), {
+      name: 'main',
+      across: 'vWorldSurface.x / 2.5',
+      wet: 0.9,
+      dust: 0.45,
+    }),
+    // The two brick lanes are centred on z = -18 and z = 12, each 3.5 m wide.
+    lane: roadSurface(surface('lane', { set: 'paving', tileSize: 2, normal: 1.4 }), {
+      name: 'lane',
+      across: '(vWorldSurface.z - (vWorldSurface.z < -3.0 ? -18.0 : 12.0)) / 1.75',
+      wet: 0.7,
+      dust: 0.5,
+    }),
     lamp, // lit windows and bulbs; Environment raises its glow at night
   };
 }

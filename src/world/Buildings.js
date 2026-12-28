@@ -1,13 +1,10 @@
 import * as THREE from 'three';
-import { COURTYARD_DEPTH } from './villageLayout.js';
 
 const STOREY = 3;
 const PLINTH = 0.25;
 const WOOD = 0x6b4326;
 const DARK_GLASS = 0x2a3438;
 const IRON = 0x3a4a52;
-const TRIM = [0xf3ead2, 0x2f6b73, 0x8a3b2b, 0x3f6f49];
-const GATES = [0x2d5f8a, 0x7a2e24, 0x2f6b4a];
 
 /** Painted board with Hindi lettering. Each sign is its own small texture. */
 function sign(context, frame, text, [width, height], position, background, ink = '#fff6da') {
@@ -83,151 +80,6 @@ function door(context, frame, x, z, color) {
   frame.sphere(lamp, 0.055, [x + 0.82, PLINTH + 2.13, z + 0.09], 0xfff0c8);
   frame.box(concrete, [1.5, 0.12, 0.5], [x, 0.06, z + 0.35], 0xd8d4cc, { solid: true });
   frame.box(concrete, [1.36, 0.09, 0.3], [x, 0.165, z + 0.19], 0xcfcabf);
-}
-
-/** Electricity meter, service conduit and a rainwater pipe on the front wall. */
-function services(context, frame, width, front, top) {
-  const { paint, metal, glass } = context.materials;
-  const mx = width / 2 - 0.45;
-  frame.box(paint, [0.3, 0.4, 0.13], [mx, 1.75, front + 0.07], 0xbfc3c0);
-  frame.box(glass, [0.17, 0.12, 0.02], [mx, 1.81, front + 0.14], 0x22282a);
-  frame.cylinder(metal, [0.018, 0.018, top - 1.95, 6], [mx, (top + 1.95) / 2, front + 0.04], 0x3a3f42);
-  const px = -width / 2 + 0.22;
-  frame.cylinder(paint, [0.05, 0.05, top - 0.1, 8], [px, top / 2, front + 0.07], 0x8d8a80);
-  frame.box(paint, [0.16, 0.1, 0.28], [px, top + 0.14, front + 0.1], 0x8d8a80);
-  for (let y = 0.6; y < top; y += 1.3) frame.box(metal, [0.13, 0.03, 0.09], [px, y, front + 0.05], 0x4c4c48);
-}
-
-/** Cow-dung cakes drying in a conical stack, a common sight beside village homes. */
-function upla(context, frame, x, z) {
-  const { mud } = context.materials;
-  for (let i = 0; i < 6; i += 1) {
-    const radius = 0.55 - i * 0.075;
-    frame.cylinder(mud, [radius - 0.05, radius, 0.13, 11], [x, 0.07 + i * 0.125, z], i % 2 ? 0x8a6f4e : 0x74603f, {
-      rotation: [0, i * 0.7, 0],
-    });
-  }
-  frame.solidCylinder(0.55, 0.8, [x, 0.4, z]);
-}
-
-function courtyard(context, frame, spec) {
-  const { brick, paving, metal, concrete } = context.materials;
-  const back = spec.depth / 2;
-  const front = back + COURTYARD_DEPTH;
-  const half = spec.width / 2;
-  const gate = 0.85;
-  const wallHeight = 1.4;
-
-  frame.box(paving, [spec.width, 0.04, COURTYARD_DEPTH], [0, 0.02, back + COURTYARD_DEPTH / 2], 0xffffff, {
-    castShadow: false,
-  });
-  for (const side of [-1, 1]) {
-    frame.box(
-      brick,
-      [0.2, wallHeight, COURTYARD_DEPTH],
-      [side * (half - 0.1), wallHeight / 2, back + COURTYARD_DEPTH / 2],
-      0xffffff,
-      { solid: true },
-    );
-    const run = half - gate;
-    frame.box(
-      brick,
-      [run, wallHeight, 0.2],
-      [side * (gate + run / 2), wallHeight / 2, front - 0.1],
-      0xffffff,
-      { solid: true },
-    );
-    frame.box(concrete, [0.32, 1.75, 0.32], [side * gate, 0.875, front - 0.1], 0xe8e4da, {
-      solid: true,
-    });
-    // Gate leaf standing open into the courtyard.
-    const color = GATES[Math.abs(Math.round(spec.x)) % GATES.length];
-    const x = side * (gate - 0.14);
-    for (const y of [0.25, 1.35]) {
-      frame.box(metal, [0.05, 0.07, 0.72], [x, y, front - 0.62], color);
-    }
-    for (let i = 0; i < 5; i += 1) {
-      frame.box(metal, [0.035, 1.2, 0.035], [x, 0.78, front - 0.28 - i * 0.17], color);
-    }
-  }
-}
-
-export function buildHouse(context, frame, spec) {
-  const { materials } = context;
-  const wall = materials[spec.finish];
-  const { width, depth, storeys, color } = spec;
-  const height = storeys * STOREY;
-  const top = PLINTH + height;
-  const front = depth / 2;
-  const variant = Math.abs(Math.round(spec.x * 3 + spec.z)) % TRIM.length;
-  const trim = TRIM[variant];
-
-  frame.box(materials.concrete, [width + 0.2, PLINTH, depth + 0.2], [0, PLINTH / 2, 0], 0xd2cdc3, {
-    solid: true,
-  });
-  frame.box(wall, [width, height, depth], [0, PLINTH + height / 2, 0], color, { solid: true });
-
-  for (let floor = 1; floor < storeys; floor += 1) {
-    frame.box(materials.plaster, [width + 0.14, 0.14, depth + 0.14], [0, PLINTH + floor * STOREY, 0], 0xe6ddc8);
-  }
-  frame.box(materials.concrete, [width + 0.3, 0.14, depth + 0.3], [0, top + 0.07, 0], 0xe0dcd2);
-
-  const parapet = storeys === 2 ? 0.85 : 0.6;
-  const parapetY = top + 0.14 + parapet / 2;
-  for (const side of [-1, 1]) {
-    frame.box(wall, [width, parapet, 0.14], [0, parapetY, side * (depth / 2 - 0.07)], color);
-    frame.box(wall, [0.14, parapet, depth - 0.28], [side * (width / 2 - 0.07), parapetY, 0], color);
-    const cap = parapetY + parapet / 2 + 0.035;
-    frame.box(materials.concrete, [width + 0.08, 0.07, 0.22], [0, cap, side * (depth / 2 - 0.07)], 0xbeb7a8);
-    frame.box(materials.concrete, [0.22, 0.07, depth - 0.3], [side * (width / 2 - 0.07), cap, 0], 0xbeb7a8);
-  }
-  if (spec.finish === 'brick' || variant === 2) {
-    // Rods left standing for a future storey.
-    for (const x of [-width / 2 + 0.2, width / 2 - 0.2]) {
-      for (let i = 0; i < 4; i += 1) {
-        frame.cylinder(materials.metal, [0.008, 0.008, 0.75, 4], [x + (i % 2) * 0.09, top + parapet + 0.45, -depth / 2 + 0.2 + (i > 1 ? 0.09 : 0)], 0x5a3a28, { rotation: [(i - 1.5) * 0.07, 0, 0] });
-      }
-    }
-  }
-  if (spec.finish === 'plaster') {
-    // Painted dado at the foot and a band under the roof.
-    frame.box(materials.plaster, [width + 0.03, 0.85, depth + 0.03], [0, PLINTH + 0.425, 0], trim);
-    frame.box(materials.plaster, [width + 0.05, 0.18, depth + 0.05], [0, top - 0.16, 0], trim);
-  }
-  services(context, frame, width, front, top);
-
-  const doorX = variant % 2 === 0 ? 0 : -width * 0.14;
-  door(context, frame, doorX, front, variant < 2 ? WOOD : GATES[variant % GATES.length]);
-  for (const x of [-width * 0.33, width * 0.33]) {
-    if (Math.abs(x - doorX) > 1.2) windowAt(context, frame, x, PLINTH + 1.5, front, trim, x > 0 && variant % 2 === 0);
-  }
-  if (storeys === 2) {
-    for (const x of [-width * 0.28, width * 0.28]) {
-      windowAt(context, frame, x, PLINTH + STOREY + 1.5, front, trim, x < 0);
-    }
-    // Balcony slab and railing.
-    frame.box(materials.concrete, [width * 0.82, 0.12, 0.75], [0, PLINTH + STOREY + 0.06, front + 0.36], 0xd8d4cc);
-    const rail = PLINTH + STOREY + 0.95;
-    frame.box(materials.metal, [width * 0.82, 0.05, 0.05], [0, rail, front + 0.71], IRON);
-    for (let x = -width * 0.4; x <= width * 0.4; x += 0.35) {
-      frame.box(materials.metal, [0.03, 0.82, 0.03], [x, rail - 0.42, front + 0.71], IRON);
-    }
-  }
-
-  if (spec.tank) {
-    const x = width * 0.22;
-    const z = -depth * 0.18;
-    frame.box(materials.brick, [1.05, 0.5, 1.05], [x, top + 0.39, z], 0xffffff);
-    const tank = variant % 2 ? 0x23282b : 0x2a63a8;
-    frame.cylinder(materials.paint, [0.5, 0.5, 0.95, 14], [x, top + 1.11, z], tank);
-    frame.cylinder(materials.paint, [0.16, 0.24, 0.16, 10], [x, top + 1.66, z], tank);
-    for (const y of [0.8, 1.06, 1.32]) frame.cylinder(materials.paint, [0.525, 0.525, 0.05, 14], [x, top + y, z], tank);
-    frame.cylinder(materials.paint, [0.03, 0.03, 0.6, 6], [x + 0.6, top + 0.4, z], 0xd9d5c8);
-  }
-
-  if (spec.finish === 'mud' || (!spec.courtyard && variant === 1)) upla(context, frame, -width / 2 - 0.75, depth * 0.2);
-  if (spec.courtyard) courtyard(context, frame, spec);
-  if (spec.charpai) charpai(context, frame, width * 0.27, front + 1.45);
 }
 
 export function buildShop(context, frame, { width, depth }) {

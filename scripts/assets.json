@@ -72,6 +72,13 @@
         "corrugated_iron_04"
       ]
     },
+    "asphalt": {
+      "ids": [
+        "asphalt_02",
+        "asphalt_04",
+        "cracked_concrete"
+      ]
+    },
     "bark": {
       "ids": [
         "bark_brown_02",
