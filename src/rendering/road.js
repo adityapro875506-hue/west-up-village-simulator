@@ -30,8 +30,8 @@ export function roadSurface(material, { name, across, wet = 0.5, dust = 0.6 }) {
           float edge = smoothstep(0.55, 1.0, abs(c) + (mid - 0.5) * 0.7 + (fine - 0.5) * 0.25);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.19, 0.11) * (0.8 + fine * 0.4), edge * ${dust.toFixed(2)});
           float pool = valueNoise(at * 0.42 + 5.3) * 0.75 + mid * 0.25 + track * 0.1 + abs(c) * 0.06;
-          roadWet = smoothstep(0.63, 0.73, pool) * ${wet.toFixed(2)};
-          diffuseColor.rgb *= 1.0 - smoothstep(0.54, 0.7, pool) * ${wet.toFixed(2)} * 0.45;
+          roadWet = smoothstep(0.56, 0.66, pool) * ${wet.toFixed(2)};
+          diffuseColor.rgb *= 1.0 - smoothstep(0.47, 0.63, pool) * ${wet.toFixed(2)} * 0.45;
           ${CLOUD_GLSL}
         }`,
       )

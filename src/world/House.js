@@ -15,7 +15,8 @@ const STONE = 0xc9c1b0;
 const TRIM = [0x2f7d86, 0x9c3f2c, 0x3f7350, 0x2e5c92, 0xb06a22];
 const DOORS = [0x5b3820, 0x1f6b70, 0x7a2e24, 0x2f5f46];
 const GATES = [0x2d5f8a, 0x7a2e24, 0x2f6b4a, 0x35393d];
-const PLAQUES = ['शुभ लाभ', 'स्वागतम्', '॥ श्री गणेशाय नमः ॥', 'किसान भवन'];
+const PLAQUES = ['शुभ लाभ', 'स्वागतम्', '॥ श्री गणेशाय नमः ॥', 'किसान भवन', 'स्वच्छ गाँव, सुंदर गाँव', 'जल ही जीवन है'];
+const NAMEPLATES = 4; // the rest are slogans painted on side walls
 const FLAT = { castShadow: false };
 
 /** A front-facing rectangle: 2 triangles where a box would cost 12. */
@@ -31,7 +32,7 @@ function plaqueMaterial(context) {
   if (context.plaque) return context.plaque;
   const canvas = document.createElement('canvas');
   canvas.width = 512;
-  canvas.height = 512;
+  canvas.height = PLAQUES.length * 128;
   const draw = canvas.getContext('2d');
   PLAQUES.forEach((text, row) => {
     const y = row * 128;
@@ -330,7 +331,7 @@ export function buildHouse(context, frame, spec) {
     doorPanel: 0x8d8272,
     surround: spec.finish === 'brick' ? CREAM : spec.finish === 'mud' ? 0xe7d3ae : pick([CREAM, 0xf7e2b8, 0xe9efe9]),
     gate: pick(GATES),
-    plaque: seed % PLAQUES.length,
+    plaque: seed % NAMEPLATES,
     wallWash: pick([0xd8c9a6, 0xb9cbc4, 0xd9b09a], 1),
   };
   const arched = seed % 3 !== 0;
@@ -362,9 +363,27 @@ export function buildHouse(context, frame, spec) {
     }
     for (const side of [-1, 1]) {
       const yaw = (side * Math.PI) / 2;
-      flushWindow(context, frame, [side * (width / 2), base + 1.55, -depth * 0.12], yaw, style);
+      for (const z of [-depth * 0.24, depth * 0.2]) {
+        flushWindow(context, frame, [side * (width / 2), base + 1.55, z], yaw, style);
+      }
+      if (floor === 0 && spec.finish === 'plaster') {
+        panel(frame, materials.paint, [depth - 0.04, 0.85], [side * (width / 2 + 0.007), base + 0.425, 0], style.trim, yaw);
+      }
     }
     flushWindow(context, frame, [width * 0.2, base + 1.55, -front], Math.PI, style);
+  }
+
+  // Village walls carry painted slogans.
+  if (seed % 2 === 1 && spec.finish !== 'mud') {
+    const side = seed % 4 === 1 ? 1 : -1;
+    const geometry = new THREE.PlaneGeometry(Math.min(depth - 1, 4.4), 0.6);
+    const row = NAMEPLATES + (seed % (PLAQUES.length - NAMEPLATES));
+    const { uv } = geometry.attributes;
+    for (let i = 0; i < uv.count; i += 1) uv.setY(i, 1 - (row + 1 - uv.getY(i)) / PLAQUES.length);
+    frame.add(geometry, plaqueMaterial(context), [side * (width / 2 + 0.012), PLINTH + 2.55, 0], 0xffffff, {
+      rotation: [0, (side * Math.PI) / 2, 0],
+      castShadow: false,
+    });
   }
 
   // Corner pilasters give the walls relief.
@@ -389,7 +408,7 @@ export function buildHouse(context, frame, spec) {
     shape.quadraticCurveTo(0, 1.05, -0.55, 0.55);
     shape.quadraticCurveTo(-0.75, 0.15, -1.15, 0);
     frame.add(new THREE.ShapeGeometry(shape, 6), wall, [0, roof + rail, front - 0.03], pilaster, FLAT);
-    plaque(context, frame, (style.plaque + 1) % PLAQUES.length, [1.1, 0.3], [0, roof + rail + 0.3, front - 0.015]);
+    plaque(context, frame, (style.plaque + 1) % NAMEPLATES, [1.1, 0.3], [0, roof + rail + 0.3, front - 0.015]);
   }
 
   if (storeys === 2) {

@@ -140,12 +140,14 @@ export function createMaterials(assets) {
     road: roadSurface(surface('road', { set: 'asphalt', tileSize: 3.2, roughness: 0.85 }), {
       name: 'main',
       across: 'vWorldSurface.x / 2.5',
+      wet: 0.9,
+      dust: 0.45,
     }),
     // The two brick lanes are centred on z = -18 and z = 12, each 3.5 m wide.
     lane: roadSurface(surface('lane', { set: 'paving', tileSize: 2, normal: 1.4 }), {
       name: 'lane',
       across: '(vWorldSurface.z - (vWorldSurface.z < -3.0 ? -18.0 : 12.0)) / 1.75',
-      wet: 0.4,
+      wet: 0.7,
       dust: 0.5,
     }),
     lamp, // lit windows and bulbs; Environment raises its glow at night
