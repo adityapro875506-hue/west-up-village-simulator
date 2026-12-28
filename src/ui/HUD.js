@@ -49,7 +49,7 @@ export class HUD {
         </label>
         <button type="button" data-action="respawn">Return to start point</button>
         <p class="note">Edge smoothing and texture size change after a reload.</p>
-        <p class="note">Textures: Poly Haven (CC0). Models: Quaternius (CC0).</p>
+        <p class="note">Textures: Poly Haven (CC0). Models: Quaternius (CC0); "Indian Man In Dhoti" by anandmohan662 (CC BY 4.0, modified).</p>
       </section>`;
     root.append(this.element);
 

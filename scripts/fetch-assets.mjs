@@ -3,7 +3,7 @@
 // textures and figure. Licences: ASSET_LICENSES.md.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const manifestText = readFileSync(new URL('./assets.json', import.meta.url), 'utf8');
@@ -88,7 +88,7 @@ if (existsSync(indexFile) && JSON.parse(readFileSync(indexFile, 'utf8')).stamp =
 }
 mkdirSync(`${out}textures`, { recursive: true });
 mkdirSync(`${out}models`, { recursive: true });
-const index = { stamp, textures: {}, models: {} };
+const index = { stamp, textures: {}, models: {}, animations: {} };
 const notes = [];
 const problems = [];
 
@@ -109,6 +109,10 @@ for (const [key, spec] of Object.entries(manifest.models)) {
     if (spec.sha256 && spec.sha256 !== digest) throw new Error(`checksum ${digest} differs from the pinned one`);
     writeFileSync(`${out}models/${key}.glb`, buffer);
     index.models[key] = `models/${key}.glb`;
+    if (spec.animations) {
+      copyFileSync(new URL(`../${spec.animations}`, import.meta.url), `${out}models/${key}.anims.json`);
+      index.animations[key] = `models/${key}.anims.json`;
+    }
     notes.push(`${key} sha256=${digest} ${JSON.stringify(describeGlb(buffer))}`);
   } catch (error) {
     problems.push(`model ${key}: ${error.message}`);
