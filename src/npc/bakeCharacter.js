@@ -6,6 +6,9 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 const PART = /Feet|Pants|Body|Head/i;
 const SHARED = ['position', 'normal', 'skinIndex', 'skinWeight'];
+// The farm gloves are the outermost vertices of the arms (T-pose, model units).
+const GLOVE_X = 0.0055;
+const SKIN = 0xba9b78;
 
 /** Palette keys are "Part:Material" (e.g. "Body:Brown") or just "Part"; null hides that piece. */
 function paint(geometry, ranges, palette) {
@@ -16,6 +19,14 @@ function paint(geometry, ranges, palette) {
     if (override === undefined || override === null) color.copy(range.color);
     else color.setHex(override);
     for (let i = range.start; i < range.start + range.count; i += 1) color.toArray(colors, i * 3);
+  }
+  color.setHex(SKIN);
+  const { position } = geometry.attributes;
+  for (const range of ranges) {
+    if (range.key !== 'Body:Brown') continue;
+    for (let i = range.start; i < range.start + range.count; i += 1) {
+      if (Math.abs(position.getX(i)) > GLOVE_X) color.toArray(colors, i * 3);
+    }
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }

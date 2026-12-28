@@ -5,12 +5,11 @@ import { createCharacter } from '../player/CharacterModel.js';
 import { sit } from './sitPose.js';
 
 const white = 0xece8dc;
-const hands = 0xba9b78; // the model's skin tone, over its farm gloves
 const kurta = (top, legs = white, cap = white) => ({
   Pants: legs,
   'Body:Brown': top,
   'Body:LightBlue': top,
-  'Body:Beige': hands,
+  'Body:Beige': top,
   'Head:Beige': cap,
 });
 // The player: saffron kurta, white pajama, bare-headed, brown chappals.
