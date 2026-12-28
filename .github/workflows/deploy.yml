@@ -127,3 +127,10 @@ jobs:
                 output: {title: $name, summary: "Screenshot preview (base64 JPEG).", text: $text}}' |
               gh api "repos/$GITHUB_REPOSITORY/check-runs" --input - --silent
           done
+          # The player idle, walking and running, as captured on a phone-sized screen.
+          convert after-anim-idle.jpg after-anim-walk.jpg after-anim-run.jpg -resize 560x -append -strip -quality 45 sheet.jpg
+          base64 -w0 sheet.jpg > sheet.b64
+          jq -n --arg sha "$SHA" --rawfile text sheet.b64 \
+            '{name: "preview player animations", head_sha: $sha, status: "completed", conclusion: "neutral",
+              output: {title: "Player animations", summary: "Screenshot preview (base64 JPEG).", text: $text}}' |
+            gh api "repos/$GITHUB_REPOSITORY/check-runs" --input - --silent

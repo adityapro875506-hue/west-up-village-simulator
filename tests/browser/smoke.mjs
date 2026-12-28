@@ -79,6 +79,36 @@ async function teleport(page, x, z) {
   await until(page, () => window.westUp.player.controller.grounded);
 }
 
+/** Idle, walk, run and the changes between them, driven by the real touch controls. */
+async function animations(page, touch) {
+  const player = await page.evaluate(() => Boolean(window.westUp.assets.models.dhotiMan));
+  check('player is the dhoti model', player);
+  await teleport(page, 0, 26);
+  const weight = (name) =>
+    until(page, (n) => window.westUp.player.animation.weights[n] > 0.8, name);
+  const shot = async (name) => {
+    mkdirSync('shots', { recursive: true });
+    await page.screenshot({ path: `shots/after-anim-${name}.jpg`, type: 'jpeg', quality: 80 });
+  };
+  check('standing plays idle', await weight('idle'));
+  await shot('idle');
+  await touch('touchStart', [[120, 250]]);
+  await touch('touchMove', [[120, 170]]);
+  check('walking plays walk', await weight('walk'));
+  await shot('walk');
+  await touch('touchEnd', []);
+  await page.tap('.touch-button.run');
+  await teleport(page, 0, 26);
+  await touch('touchStart', [[120, 250]]);
+  await touch('touchMove', [[120, 170]]);
+  check('walk changes to run with the Run button', await weight('run'));
+  await shot('run');
+  await touch('touchEnd', []);
+  check('running settles back to idle', await weight('idle'));
+  await page.tap('.touch-button.run');
+  await teleport(page, 0, 26);
+}
+
 async function phone(browser) {
   const { context, page } = await open(browser, {
     viewport: { width: 800, height: 360 },
@@ -137,6 +167,7 @@ async function phone(browser) {
   const walked = await until(page, (z) => window.westUp.player.controller.position.z < z - 1.5, spawn.z);
   await touch('touchEnd', []);
   check('touch joystick walks', walked, `moved ${(spawn.z - (await state(page)).z).toFixed(2)} m`);
+  await animations(page, touch);
 
   await teleport(page, 0, 26);
   await page.evaluate(() => {

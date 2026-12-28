@@ -6,6 +6,20 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const MAPS = ['diff', 'nor', 'arm'];
 
+function toClips(clips) {
+  return Object.entries(clips).map(([name, clip]) => {
+    const tracks = [
+      ...Object.entries(clip.rotations).map(
+        ([bone, values]) => new THREE.QuaternionKeyframeTrack(`${bone}.quaternion`, clip.times, values),
+      ),
+      ...Object.entries(clip.position).map(
+        ([bone, values]) => new THREE.VectorKeyframeTrack(`${bone}.position`, clip.times, values),
+      ),
+    ];
+    return new THREE.AnimationClip(name, clip.duration, tracks);
+  });
+}
+
 export class AssetLibrary {
   constructor({ base = './media/', size = 512, anisotropy = 4 } = {}) {
     this.base = base;
@@ -43,7 +57,7 @@ export class AssetLibrary {
     });
     for (const [key, file] of Object.entries(index.models ?? {})) {
       tasks.push(
-        models.loadAsync(`${this.base}${file}`).then(
+        this.loadModel(models, file, index.animations?.[key]).then(
           (gltf) => {
             this.models[key] = gltf;
           },
@@ -53,5 +67,16 @@ export class AssetLibrary {
     }
     await Promise.all(tasks);
     return this;
+  }
+
+  /** A model, plus its separately stored animation clips when it has them. */
+  async loadModel(loader, file, animationFile) {
+    const gltf = await loader.loadAsync(`${this.base}${file}`);
+    if (animationFile) {
+      const data = await (await fetch(`${this.base}${animationFile}`)).json();
+      gltf.animations = toClips(data.clips);
+      gltf.scene.rotation.y = data.yaw; // face +Z, the game's forward
+    }
+    return gltf;
   }
 }
