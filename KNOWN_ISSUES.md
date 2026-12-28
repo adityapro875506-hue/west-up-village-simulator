@@ -2,7 +2,7 @@
 
 ## Limitations
 
-- The farmer is stylised low-poly and has no jump clip (the walk or idle pose plays in the air).
+- The character is stylised low-poly and has no jump clip (the walk or idle pose plays in the air).
 - Buildings are still box-based and exterior only.
 - All people share one male model; there are no women or children, and no conversations.
 - Walking villagers follow fixed lines and can be walked through (they stop when you are near).
@@ -32,7 +32,7 @@ Open the game in Chrome and tick each line.
 - [ ] Camera does not show the inside of buildings
 - [ ] Page does not scroll or zoom while playing
 - [ ] Pause, change graphics and time of day, resume
-- [ ] The farmer walks and runs without sliding or facing backwards
+- [ ] The character walks and runs without sliding or facing backwards
 - [ ] Switching apps and returning leaves the game paused
 - [ ] Pause → "Show performance numbers": screenshot it on Low and Medium after 2 minutes
 

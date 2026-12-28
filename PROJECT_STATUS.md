@@ -8,7 +8,7 @@ Last updated: 2026-12-28. Phase 2 is in a pull request for review; it is **not**
   WebGL drawing code
 - Rapier: world, fixed and loose bodies, colliders, fixed-step updates, meshes following bodies
 - Phase 1 play: walking (touch and keyboard), jumping, walls, camera collision, pond bed, pause
-- Poly Haven photo textures, rigged farmer with idle and walk blending, leafy trees and crops
+- Poly Haven photo textures, rigged villager model (kurta-pajama player) with idle and walk blending, leafy trees and crops
 - Day and night with street lamps; Low and Medium stay inside the draw budgets
 - Toward the owner's target picture: villagers (walking, standing, sitting), tractor with
   driver, motorcycle, car, buffalo and cow, kirana store front, flag, mustard fence, temple
