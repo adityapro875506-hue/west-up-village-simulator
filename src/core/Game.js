@@ -12,7 +12,7 @@ import { getStorage, loadSettings, saveSettings } from '../save/SettingsStore.js
 import { HUD } from '../ui/HUD.js';
 import { buildVillage } from '../world/VillageBuilder.js';
 import { bakeCharacter } from '../npc/bakeCharacter.js';
-import { Villagers } from '../npc/Villagers.js';
+import { Villagers, PLAYER_OUTFIT } from '../npc/Villagers.js';
 import { SPAWN } from '../world/villageLayout.js';
 import { detectQuality, PHYSICS, QUALITY_PRESETS } from './Config.js';
 import { GameLoop } from './GameLoop.js';
@@ -55,7 +55,7 @@ export class Game {
     this.environment.setTimeMode(this.settings.timeMode);
     const source = this.assets.models.villager;
     const people = source ? bakeCharacter(source) : null;
-    const gltf = people ? { scene: people.spawn(), animations: people.animations } : source;
+    const gltf = people ? { scene: people.spawn(PLAYER_OUTFIT), animations: people.animations } : source;
     this.player = new Player({ scene, physics: this.physics, spawn: SPAWN, gltf });
     this.villagers = new Villagers({ scene, physics: this.physics, people, driver: this.village.driver });
     this.peopleRange = preset.treeDetailDistance * 1.5;

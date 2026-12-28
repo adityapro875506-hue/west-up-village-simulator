@@ -7,17 +7,32 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 const PART = /Feet|Pants|Body|Head/i;
 const SHARED = ['position', 'normal', 'skinIndex', 'skinWeight'];
 
-/** Palette keys are "Part:Material" (e.g. "Body:Brown") or just "Part". */
+/** Palette keys are "Part:Material" (e.g. "Body:Brown") or just "Part"; null hides that piece. */
 function paint(geometry, ranges, palette) {
   const colors = new Float32Array(geometry.attributes.position.count * 3);
   const color = new THREE.Color();
   for (const range of ranges) {
     const override = palette[range.key] ?? palette[range.key.split(':')[0]];
-    if (override === undefined) color.copy(range.color);
+    if (override === undefined || override === null) color.copy(range.color);
     else color.setHex(override);
     for (let i = range.start; i < range.start + range.count; i += 1) color.toArray(colors, i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
+/** Drops the triangles of pieces the palette sets to null (e.g. the hat). */
+function hide(geometry, ranges, palette) {
+  const hidden = ranges.filter((range) => palette[range.key] === null);
+  if (!hidden.length) return;
+  const index = Array.from(geometry.index.array);
+  const kept = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const vertex = index[i];
+    if (!hidden.some((r) => vertex >= r.start && vertex < r.start + r.count)) {
+      kept.push(index[i], index[i + 1], index[i + 2]);
+    }
+  }
+  geometry.setIndex(kept);
 }
 
 /** Returns { animations, spawn(palette) }, or null when the parts cannot be merged. */
@@ -64,6 +79,7 @@ export function bakeCharacter(gltf) {
         if (!object.isSkinnedMesh) return;
         object.geometry = object.geometry.clone();
         paint(object.geometry, ranges, palette);
+        hide(object.geometry, ranges, palette);
       });
       return model;
     },

@@ -12,6 +12,14 @@ const kurta = (top, legs = white, cap = white) => ({
   'Body:Beige': top,
   'Head:Beige': cap,
 });
+// The player: white kurta-pajama with a saffron kurta front, bare-headed, brown chappals.
+export const PLAYER_OUTFIT = {
+  ...kurta(0xf1ede2),
+  'Body:LightBlue': 0xe08a2a,
+  'Head:Beige': null,
+  'Head:Red': null,
+  Feet: 0x6b4226,
+};
 const OUTFITS = {
   elder: kurta(white),
   cream: kurta(0xd9c9a3),
