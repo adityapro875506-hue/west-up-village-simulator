@@ -59,3 +59,7 @@ behaviour, not speed.
 
 Phone test (checklist in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), then fix what it shows. After
 that: more varied people (women, children), vehicles that can be driven, animals that move.
+
+## 2026-12-28: new player character
+
+Implemented and CI-tested (PR #3): dhoti model with Mixamo idle, walk, run. 27/27 browser checks pass, including transitions on a phone-sized viewport. Medium 101 draw calls / 266k triangles; some High views reach 340k (over the 300k target). Not tested: physical phone. Next: owner phone test.
