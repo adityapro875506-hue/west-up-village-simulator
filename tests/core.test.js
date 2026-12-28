@@ -134,7 +134,7 @@ test('settings survive a round trip and bad data falls back to defaults', () => 
   const data = new Map();
   const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
   saveSettings(storage, { quality: 'low', sensitivity: 1.5, showStats: true });
-  assert.deepEqual(loadSettings(storage), { version: 1, quality: 'low', sensitivity: 1.5, showStats: true });
+  assert.deepEqual(loadSettings(storage), { version: 1, quality: 'low', sensitivity: 1.5, showStats: true, timeMode: 'cycle' });
 
   const broken = { getItem: () => '{not json', setItem: () => { throw new Error('full'); } };
   assert.deepEqual(loadSettings(broken), { ...DEFAULT_SETTINGS });
@@ -146,5 +146,19 @@ test('quality detection gives phones a lighter preset', () => {
   assert.equal(detectQuality({ coarsePointer: false }), 'high');
   assert.equal(detectQuality({ coarsePointer: true, deviceMemory: 2, hardwareConcurrency: 8 }), 'low');
   assert.equal(detectQuality({ coarsePointer: true, deviceMemory: 8, hardwareConcurrency: 8 }), 'medium');
-  for (const name of ['low', 'medium', 'high']) assert.ok(QUALITY_PRESETS[name]);
+  for (const name of ['low', 'medium', 'high', 'ultra']) assert.ok(QUALITY_PRESETS[name]);
+});
+
+test('daylight: sun up by day, moon and lamps by night, no jumps between minutes', async () => {
+  const { daylightAt, sunDirection } = await import('../src/rendering/daylight.js');
+  assert.ok(sunDirection(12)[1] > 0.6);
+  assert.ok(sunDirection(0)[1] < 0);
+  assert.equal(daylightAt(12).night, 0);
+  assert.equal(daylightAt(12).byMoon, false);
+  assert.equal(daylightAt(22).night, 1);
+  assert.equal(daylightAt(22).byMoon, true);
+  assert.deepEqual(daylightAt(24.5), daylightAt(0.5));
+  for (let h = 0; h < 24; h += 1 / 60) {
+    assert.ok(Math.abs(daylightAt(h + 1 / 60).sunIntensity - daylightAt(h).sunIntensity) < 0.1, `hour ${h}`);
+  }
 });

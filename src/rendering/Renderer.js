@@ -7,7 +7,7 @@ export class Renderer {
       antialias: preset.antialias,
       powerPreference: 'high-performance',
     });
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.info.autoReset = false; // reset by hand so shadow draws are counted
@@ -25,7 +25,9 @@ export class Renderer {
 
   applyPreset(preset) {
     const shadowsChanged = this.renderer.shadowMap.enabled !== preset.shadows;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.pixelRatio));
+    this.pixelRatio = Math.min(window.devicePixelRatio || 1, preset.pixelRatio);
+    this.scale = 1;
+    this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.shadowMap.enabled = preset.shadows;
     this.camera.far = preset.viewDistance + 40;
     if (shadowsChanged) {
@@ -33,6 +35,13 @@ export class Renderer {
         for (const material of [].concat(object.material ?? [])) material.needsUpdate = true;
       });
     }
+    this.resize();
+  }
+
+  /** Lowers or restores the drawing resolution when frames run long. */
+  setScale(scale) {
+    this.scale = Math.min(1, Math.max(0.64, scale));
+    this.renderer.setPixelRatio(this.pixelRatio * this.scale);
     this.resize();
   }
 

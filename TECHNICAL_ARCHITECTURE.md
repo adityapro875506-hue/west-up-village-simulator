@@ -7,9 +7,11 @@ JavaScript ES modules, Three.js 0.187.0 (WebGL2), `@dimforge/rapier3d-compat` 0.
 | Folder | Responsibility |
 | --- | --- |
 | `core/` | `Game` wires systems together, `GameLoop` runs the fixed step, `Config` holds tuning |
-| `rendering/` | Renderer, sky, lights, fog, procedural materials |
+| `assets/` | Loads textures and GLB files; anything missing falls back |
+| `rendering/` | Renderer, sky, day cycle, lights, fog, materials, dust |
+| `npc/` | Villagers: one-mesh recoloured characters, walking paths, sitting pose |
 | `physics/` | Rapier world: static colliders, loose bodies, ray queries |
-| `player/` | Capsule controller, motion rules, model, animation, orbit camera |
+| `player/` | Capsule controller, motion rules, GLB or fallback figure, animation, orbit camera |
 | `input/` | One `InputManager`; touch and desktop controls feed it |
 | `world/` | Layout as plain data, then builders that turn it into meshes and colliders |
 | `ui/` | Start card, pause menu, performance readout |
@@ -51,31 +53,33 @@ cannon-es, and our own module layout with a realistic direction rather than a lo
 
 In place:
 
-- Three quality presets (resolution, antialiasing, shadows, shadow map size, crop density,
-  view distance). Phones start on low or medium depending on memory and CPU cores.
-- Static geometry merged by material and 48 m map cell, so off-screen cells are culled.
-- Trees and crops are instanced.
-- Capped fixed-step loop, so a slow frame cannot spiral.
-- On-screen counter (pause menu → "Show performance numbers").
+- Four presets (Low, Medium, High, Ultra). Phones start on Low or Medium by memory and cores.
+- Resolution drops down to 64% when the frame rate is low.
+- Static geometry merged by material into one village-wide cell (culling finer cells cost more
+  draw calls than it saved).
+- Each person is one skinned mesh (one draw call); animation stops beyond view range.
+- Props and cattle are baked into the static batch, adding no draw calls.
+- Instanced plants with per-cell frustum and distance culling; near and far versions of trees.
+- Capped fixed-step loop, and an on-screen counter in the pause menu.
 
 Measured in CI at the start point, draw calls including the shadow pass:
 
 | Preset | Draw calls | Triangles |
 | --- | --- | --- |
-| Low | 85 | 152k |
-| Medium | 139 | 262k |
-| High | 139 | 294k |
+| Low | 55 | 137k |
+| Medium | 85 | 245k |
+| High | 89 | 257k |
+| Ultra | 89 | 274k |
 
-Also: 9 physics bodies and 260 colliders. Frame rate on phones is **not yet measured**.
+Budgets checked by the browser test: Low 130 calls and 220k triangles, Medium 150 and 300k.
+Frame rate on phones is **not yet measured**.
 
-Working budgets: medium at most 150 draw calls and 300k triangles; low at most 100 and
-170k. Medium is already close, so Phase 2 must add level of detail and distance culling
-before adding detailed models.
-
-Planned: LOD, KTX2 texture and Meshopt mesh compression, adaptive resolution, AI updated by
-distance, region streaming when the world grows.
+Planned: KTX2 textures, Meshopt-compressed models, distance-based AI, region streaming.
 
 ## Delivery
 
-`.github/workflows/deploy.yml` tests and builds every pull request. Pushes to `main` also
+`.github/workflows/deploy.yml` tests and builds every pull request, and uploads browser-test and
+before/after screenshots as workflow artifacts. A separate `preview` job may create check runs
+(small screenshot copies for review tools); no job can write to the repository's contents.
+Tone mapping is Khronos Neutral, which keeps sunny colours better than ACES did. Pushes to `main` also
 publish `dist/` to GitHub Pages. Failures are copied into the check's annotations.

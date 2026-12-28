@@ -16,8 +16,8 @@ export class HUD {
       <button type="button" class="hud-pause" aria-label="Pause" hidden>&#10074;&#10074;</button>
       <output class="hud-stats" hidden></output>
       <section class="card start-card">
-        <h1>West UP Village</h1>
-        <p class="card-sub">Early playable foundation · गाँव</p>
+        <h1 class="game-title">West UP<span>Village Simulator</span></h1>
+        <p class="card-sub">Live • Explore • Experience · गाँव</p>
         <ul>${touch ? TOUCH_HELP : DESKTOP_HELP}</ul>
         <button type="button" class="primary" data-action="start">Enter village</button>
       </section>
@@ -29,6 +29,16 @@ export class HUD {
             <option value="low">Low</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>
+            <option value="ultra">Ultra (strong devices)</option>
+          </select>
+        </label>
+        <label>Time of day
+          <select data-setting="timeMode">
+            <option value="cycle">Passing day</option>
+            <option value="morning">Morning</option>
+            <option value="noon">Noon</option>
+            <option value="evening">Evening</option>
+            <option value="night">Night</option>
           </select>
         </label>
         <label>Camera speed
@@ -38,7 +48,8 @@ export class HUD {
           <input type="checkbox" data-setting="showStats"> Show performance numbers
         </label>
         <button type="button" data-action="respawn">Return to start point</button>
-        <p class="note">Edge smoothing changes after a reload.</p>
+        <p class="note">Edge smoothing and texture size change after a reload.</p>
+        <p class="note">Textures: Poly Haven (CC0). Models: Quaternius (CC0).</p>
       </section>`;
     root.append(this.element);
 
@@ -64,6 +75,9 @@ export class HUD {
     const select = find('[data-setting="quality"]');
     const slider = find('[data-setting="sensitivity"]');
     const stats = find('[data-setting="showStats"]');
+    const time = find('[data-setting="timeMode"]');
+    time.value = settings.timeMode;
+    time.addEventListener('change', () => onSettings({ timeMode: time.value }));
     select.value = quality;
     slider.value = String(settings.sensitivity);
     stats.checked = settings.showStats;

@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: 22
 
+      # Resizes the textures and greys the plaster; newer runner images do not include it.
+      - run: command -v convert || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
       - run: bash .github/scripts/report.sh install npm install
       - run: bash .github/scripts/report.sh unit-tests npm test
       - run: bash .github/scripts/report.sh build npm run build
@@ -36,8 +38,36 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots
+          name: smoke-shots
           path: smoke-shots
+          if-no-files-found: ignore
+
+      - name: Check out the base branch for "before" screenshots
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+
+      - name: Before and after screenshots
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          (cd baseline && bash ../.github/scripts/report.sh baseline-build sh -c 'npm install && npm run build')
+          (cd baseline && npx vite preview --host 127.0.0.1 --port 4174 --strictPort > ../baseline.log 2>&1 &)
+          # "after" is the build already served on port 4173 by the browser test.
+          for attempt in $(seq 1 60); do
+            curl -sf http://127.0.0.1:4174/ > /dev/null && break
+            sleep 1
+          done
+          bash .github/scripts/report.sh shots-before node tests/browser/shots.mjs http://127.0.0.1:4174/ before
+          bash .github/scripts/report.sh shots-after node tests/browser/shots.mjs http://127.0.0.1:4173/ after
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: before-after
+          path: shots
           if-no-files-found: ignore
 
       - if: github.event_name != 'pull_request'
@@ -61,3 +91,39 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Small copies of the "after" screenshots, readable through the checks API by review
+  # tools that cannot download artifacts. It may create check runs and nothing else:
+  # no write access to the repository's contents, and no project code runs here.
+  preview:
+    if: >-
+      !cancelled() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: before-after
+          path: shots
+      - run: command -v convert || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
+      - name: Attach previews to check runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cd shots
+          for pair in "hero square" "village lane" "pond temple" "fields character" "golden-hour night"; do
+            set -- $pair
+            for quality in 60 50 40 30 22; do
+              convert "after-$1.jpg" "after-$2.jpg" -resize 560x +append -strip -quality "$quality" sheet.jpg
+              base64 -w0 sheet.jpg > sheet.b64
+              [ "$(wc -c < sheet.b64)" -lt 65000 ] && break
+            done
+            jq -n --arg name "preview $1 $2" --arg sha "$SHA" --rawfile text sheet.b64 \
+              '{name: $name, head_sha: $sha, status: "completed", conclusion: "neutral",
+                output: {title: $name, summary: "Screenshot preview (base64 JPEG).", text: $text}}' |
+              gh api "repos/$GITHUB_REPOSITORY/check-runs" --input - --silent
+          done

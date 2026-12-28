@@ -3,7 +3,7 @@ A realistic 3D open-world rural Western Uttar Pradesh village simulator.
 
 Built with Three.js, Rapier.js and Vite. Android phones first, desktop browsers second.
 
-**Current stage:** Phase 1, a playable village blockout. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+**Current stage:** Phase 2, realism and visuals. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Play
 
@@ -33,6 +33,11 @@ npm run dev      # local server
 npm test         # unit tests
 npm run build    # production build in dist/
 ```
+
+## Screenshots
+
+Each pull request run uploads `before-after` and `smoke-shots` artifacts: open the pull
+request → **Checks** → **Summary** → **Artifacts**.
 
 ## Project documents
 

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/fetch-assets.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js"

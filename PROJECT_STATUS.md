@@ -1,55 +1,61 @@
 # Project status
 
-Last updated: 2026-12-26
+Last updated: 2026-12-28. Phase 2 is in a pull request for review; it is **not** declared complete.
 
-## Repository audit (before Phase 1)
+## Completed (implemented and tested in CI)
 
-`main` held a single commit (`006eeb2`, "Initial commit") with `README.md` and an MIT
-`LICENSE`. There was no source code, build configuration, asset or CI workflow, so there
-was nothing broken and nothing to preserve beyond those two files.
+- Rendering through Three.js r187 (`WebGLRenderer`, `Scene`, `PerspectiveCamera`); no separate
+  WebGL drawing code
+- Rapier: world, fixed and loose bodies, colliders, fixed-step updates, meshes following bodies
+- Phase 1 play: walking (touch and keyboard), jumping, walls, camera collision, pond bed, pause
+- Poly Haven photo textures, rigged villager model (kurta-pajama player) with idle and walk blending, leafy trees and crops
+- Day and night with street lamps; Low and Medium stay inside the draw budgets
+- Toward the owner's target picture: villagers (walking, standing, sitting), tractor with
+  driver, motorcycle, car, buffalo and cow, kirana store front, flag, mustard fence, temple
+  spire, water tower, fuller trees, sunnier sky, new title card
 
-## How things were tested
+## Implemented, checked only by screenshot
 
-GitHub Actions installs the real libraries, runs the unit tests, builds with Vite and drives
-the built game in headless Chrome (`tests/browser/smoke.mjs`). That machine has no GPU, so
-it proves behaviour, not speed. **Nothing has been tested on a physical Android phone yet,
-and nobody has reviewed how the scene looks on a real screen.**
-
-## Implemented and tested in CI
-
-- Boots, builds the village and draws it, with no console errors
-- Player stands on terrain, walks (touch and keyboard), jumps and lands
-- House walls stop the player; the camera pulls in and does not pass through them
-- A loose pot can be pushed; loose objects do not fall through the ground
-- Terrain collision follows the pond bed
-- Pause menu pauses; no touch buttons on desktop
-- Unit tests: maths, fixed-step loop, joystick, player motion, saved settings, village
-  layout rules (no overlapping buildings, fields, pond or roads)
+Villagers and their poses, vehicles, cattle, shop, temple, water tower, pond water and steps,
+terrain detail, sky, clouds, golden hour.
 
 ## Implemented, not tested
 
-- Run button and camera drag/pinch with the real libraries (checked only with stand-in
-  libraries during development: run and drag passed, pinch was not exercised)
-- Changing camera speed, saving settings, "Return to start point" (same: stand-ins only)
-- Fullscreen and landscape lock on phones, safe-area layout on notched screens
-- The GitHub Pages deploy job (runs only after a merge into `main`)
+Run animation blend, High and Ultra looks on real hardware, dust particles, wind motion,
+ripples while wading, adaptive resolution, changing graphics or time of day from the menu by
+touch, fullscreen and safe areas, the Pages deploy job (runs only after a merge).
 
 ## Partially implemented
 
-- Village: exteriors only. No interiors, doors do not open, shops are not usable.
-- Character: procedural stand-in figure with procedural walk and run animation.
-- Saving: settings only, not position or world state.
-- Water: a flat pond surface, with no interaction or effects.
+- Character: a stylised low-poly model, not a realistic final character; no jump clip
+- Level of detail for trees and crops only; no model or texture GPU compression
 
-## Planned
+## Not done
 
-NPCs, animals, vehicles, weather, day and night, audio, interactions, economy, farming, map.
-See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+SSAO, cascaded shadows, contact shadows, god rays, planar reflections, interiors.
 
 ## Blocked
 
-Nothing. Waiting on the owner: enable GitHub Pages and merge the Phase 1 pull request.
+Frame rate, heat and memory on a real Android phone: only the owner can measure them.
 
-## Next milestone
+## Tests
 
-Phone test of Phase 1 (checklist in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), then Phase 2.
+`npm test` (unit), `npm run build`, `tests/browser/smoke.mjs` (play, rendering, physics,
+budgets) and `tests/browser/shots.mjs` (before/after views). CI has no GPU: it proves
+behaviour, not speed.
+
+## Modified files (Phase 2)
+
+- New: `src/assets/`, `src/rendering/` (surface, materials, daylight, Sky, Dust), `src/world/`
+  (Water, Lamps, CulledInstances, StreetLife, vegetation/), `src/npc/`,
+  `src/player/CharacterModel.js`,
+  `scripts/fetch-assets.mjs`, `scripts/assets.json`, `assets/models/villager.glb`,
+  `tests/browser/shots.mjs`
+- Changed: `core/`, `player/`, `rendering/`, `world/`, `save/SettingsStore.js`, `ui/HUD.js`,
+  tests, the workflow, documents
+- Before Phase 1, `main` held only `README.md` and `LICENSE`.
+
+## Next task
+
+Phone test (checklist in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), then fix what it shows. After
+that: more varied people (women, children), vehicles that can be driven, animals that move.

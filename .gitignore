@@ -5,3 +5,6 @@ dist/
 .env
 .env.*
 smoke-shots/
+shots/
+baseline/
+public/media/
