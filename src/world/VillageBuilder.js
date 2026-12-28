@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { buildBusStop, buildHouse, buildSchool, buildShop, buildTeaStall, buildTemple, charpai } from './Buildings.js';
+import { buildBusStop, buildSchool, buildShop, buildTeaStall, buildTemple, charpai } from './Buildings.js';
 import { Frame } from './Frame.js';
+import { buildHouse } from './House.js';
 import { buildLamps } from './Lamps.js';
 import { buildChabutra, buildDrains, buildHandpump, buildLooseProps, buildPoles } from './Props.js';
 import { StaticBatcher } from './StaticBatcher.js';
@@ -19,7 +20,7 @@ function buildRoads(context) {
     // Box tops sit 2 cm (main road) and 1.4 cm (lanes) above the flat ground.
     const y = main ? 0 : -0.006;
     frame.box(
-      main ? materials.concrete : materials.paving,
+      main ? materials.road : materials.lane,
       [road.maxX - road.minX, 0.04, road.maxZ - road.minZ],
       [(road.minX + road.maxX) / 2, y, (road.minZ + road.maxZ) / 2],
       0xffffff,

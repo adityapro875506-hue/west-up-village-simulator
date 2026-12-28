@@ -96,7 +96,7 @@ export class Environment {
     night.value = day.night;
 
     this.scene.fog.color.setHex(day.horizon);
-    this.scene.fog.near = 70;
+    this.scene.fog.near = 70 - day.night * 48; // evenings and nights turn hazy
     this.scene.fog.far = this.preset.viewDistance;
     this.renderer.toneMappingExposure = day.exposure * 1.2;
     this.dust.setLight(day);
